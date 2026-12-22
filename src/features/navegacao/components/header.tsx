@@ -1,5 +1,6 @@
 import { BtnSignIn } from '@/features/auth'
 import { SinoNotificacoes } from '@/features/notificacoes'
+import { BotaoTema } from './botaoTema'
 import { FormPesquisa } from './formPesquisa'
 
 export function Header() {
@@ -8,6 +9,7 @@ export function Header() {
       <div className="flex h-20 items-center justify-between gap-4 px-4 md:px-8">
         <FormPesquisa />
         <div className="flex items-center gap-2">
+          <BotaoTema />
           <SinoNotificacoes />
           <BtnSignIn />
         </div>

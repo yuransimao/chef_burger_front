@@ -22,7 +22,7 @@ const SECCOES = [
   {
     titulo: 'Cookies',
     texto:
-      'Usamos um único cookie, necessário para manter a sua sessão aberta durante 30 dias. O carrinho e uma cópia dos favoritos ficam guardados no seu navegador.',
+      'Usamos um único cookie, necessário para manter a sua sessão aberta durante 30 dias. O carrinho, o tema escolhido e uma cópia dos favoritos ficam guardados no seu navegador.',
   },
 ]
 

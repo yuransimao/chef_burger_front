@@ -75,7 +75,7 @@ export const criarColunas = ({ onDetalhes, onCancelar }: Accoes): Coluna[] => [
     cell: ({ row: { original: pedido } }) => (
       <div className="flex justify-end gap-2">
         {pedido.status === 'PENDENTE' && (
-          <Button size="sm" variant="ghost" className="text-red-400" onClick={() => onCancelar(pedido)}>
+          <Button size="sm" variant="ghost" className="text-destaque" onClick={() => onCancelar(pedido)}>
             Cancelar
           </Button>
         )}

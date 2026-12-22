@@ -47,13 +47,13 @@ const schema = z
 function Disponibilidade({ estado }: { estado: ReturnType<typeof useDisponibilidade> }) {
   if (estado.isLoading) return <p className="text-sm text-muted-foreground">A verificar a mesa...</p>
   if (estado.isError) {
-    return <p className="text-sm text-red-400">Não foi possível verificar a disponibilidade.</p>
+    return <p className="text-sm text-destaque">Não foi possível verificar a disponibilidade.</p>
   }
   if (!estado.data) return null
   return estado.data.disponivel ? (
-    <p className="text-sm text-green-400">✓ Mesa disponível</p>
+    <p className="text-sm text-green-700 dark:text-green-400">✓ Mesa disponível</p>
   ) : (
-    <p className="text-sm text-red-400">✗ Mesa ocupada neste horário. Escolha outra mesa ou hora.</p>
+    <p className="text-sm text-destaque">✗ Mesa ocupada neste horário. Escolha outra mesa ou hora.</p>
   )
 }
 

@@ -21,7 +21,7 @@ function Sino() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={porLer ? `Notificações, ${porLer} por ler` : 'Notificações'}
-        className="relative rounded-sm bg-card p-3 transition hover:brightness-125"
+        className="relative rounded-sm bg-card p-3 transition hover:bg-accent"
       >
         <Bell size={18} aria-hidden />
         {porLer > 0 && (
@@ -53,7 +53,7 @@ function Sino() {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/notificacoes" className="justify-center font-semibold text-red-400">
+          <Link href="/notificacoes" className="justify-center font-semibold text-destaque">
             Ver todas
           </Link>
         </DropdownMenuItem>

@@ -70,7 +70,7 @@ function ConteudoCarrinho() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 text-muted-foreground">
         <p className="text-sm font-bold">Carrinho vazio</p>
-        <Frown className="text-yellow-400/40" aria-hidden />
+        <Frown className="text-yellow-600 dark:text-yellow-400/40" aria-hidden />
       </div>
     )
   }

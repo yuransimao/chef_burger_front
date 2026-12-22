@@ -19,7 +19,7 @@ export function FormPesquisa() {
         maxLength={80}
         className="h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
       />
-      <button type="submit" aria-label="Procurar" className="p-1 text-red-400 hover:text-red-500">
+      <button type="submit" aria-label="Procurar" className="p-1 text-destaque hover:text-red-500">
         <Search size={18} />
       </button>
     </Form>

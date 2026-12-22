@@ -24,7 +24,7 @@ export function CartaoAuth({ titulo, pergunta, alternativa, destino, children }:
             {pergunta}{' '}
             <Link
               href={`${alternativa.href}?voltar=${encodeURIComponent(destino)}`}
-              className="font-bold text-blue-400 hover:underline"
+              className="font-bold text-blue-600 dark:text-blue-400 hover:underline"
             >
               {alternativa.texto}
             </Link>
