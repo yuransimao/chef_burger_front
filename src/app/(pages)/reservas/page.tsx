@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { RequerLogin } from '@/components'
-import { MinhasReservas } from './_components/minhasReservas'
+import { RequerLogin } from '@/features/auth'
+import { MinhasReservas } from '@/features/reservas'
 
 export const metadata: Metadata = { title: 'Reservas' }
 

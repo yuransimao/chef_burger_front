@@ -35,12 +35,32 @@ O valor é lido durante o `build`: depois de o mudar é preciso voltar a publica
 
 ## Como está organizado
 
-- `src/app/(pages)` — páginas. O painel está em `painel/`.
-- `src/components` — componentes partilhados. `ui/` são os do shadcn/ui.
-- `src/services` — chamadas à API, uma por recurso.
-- `src/hooks` — dados do servidor (TanStack Query), sessão e tempo real.
-- `src/store` — carrinho, utilizador e janelas abertas (Redux).
-- `src/helps` — formatação, datas e regras de validação.
+O código segue uma arquitectura conduzida por funcionalidades: tudo o que serve uma funcionalidade está na mesma pasta.
+
+| Pasta | O que tem |
+| --- | --- |
+| `src/app` | Rotas do Next.js. As páginas são curtas: só escolhem o que mostrar e quem pode ver. |
+| `src/features` | Uma pasta por funcionalidade. |
+| `src/shared` | O que não pertence a nenhuma: componentes base (`components/ui` são os do shadcn/ui), cliente da API, formatação e validação. |
+| `src/store` | Junta os estados das funcionalidades numa só store do Redux. |
+| `src/providers` | Contextos globais (Redux e TanStack Query). |
+
+As funcionalidades são `auth`, `perfil`, `cardapio` (produtos, categorias e favoritos), `carrinho`, `mesas`, `reservas`, `pedidos` (inclui o tempo real), `equipa`, `relatorios` e `navegacao`. Cada uma tem só as subpastas de que precisa:
+
+```
+features/pedidos/
+  components/   ecrãs e peças
+  hooks/        dados do servidor e tempo real
+  services/     chamadas à API
+  types/        tipos
+  utils/        regras e filtros
+  index.ts      o que as outras funcionalidades podem usar
+```
+
+Regras, verificadas pelo ESLint:
+
+- `app` usa `features`, e `features` usa `shared`. Nunca ao contrário.
+- Uma funcionalidade só usa outra através do `index.ts` dela, sem dependências circulares.
 
 ## Sessão
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ProdutosList } from '@/components/produtosList'
+import { ProdutosList } from '@/features/cardapio'
 
 export const metadata: Metadata = { title: 'Pesquisa' }
 

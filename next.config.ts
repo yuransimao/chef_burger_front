@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { API_URL } from "./src/config/api";
+import { API_URL } from "./src/shared/config/api";
 
 const nextConfig: NextConfig = {
   images: {

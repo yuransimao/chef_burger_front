@@ -1,0 +1,5 @@
+export { GestaoCategorias } from './components/gestaoCategorias'
+export { GestaoProdutos } from './components/gestaoProdutos'
+export { HomeContent } from './components/homeContent'
+export { MeusFavoritos } from './components/meusFavoritos'
+export { ProdutosList } from './components/produtosList'

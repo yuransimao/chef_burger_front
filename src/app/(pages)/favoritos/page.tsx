@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { RequerLogin } from '@/components'
-import { MeusFavoritos } from './_components/meusFavoritos'
+import { RequerLogin } from '@/features/auth'
+import { MeusFavoritos } from '@/features/cardapio'
 
 export const metadata: Metadata = { title: 'Favoritos' }
 

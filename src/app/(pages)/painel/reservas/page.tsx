@@ -1,4 +1,4 @@
-import { ReservasEquipa } from '../_components/reservasEquipa'
+import { ReservasEquipa } from '@/features/reservas'
 
 export default function PaginaReservas() {
   return <ReservasEquipa />
