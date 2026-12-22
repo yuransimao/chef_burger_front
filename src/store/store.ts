@@ -5,6 +5,7 @@ import {
 import createWebStorage from 'redux-persist/lib/storage/createWebStorage'
 import authReducer from './auth'
 import carrinhoReducer from './carrinho'
+import favoritosReducer from './favoritos'
 import modalReducer from './modalSlice'
 
 // No servidor não há localStorage.
@@ -18,10 +19,11 @@ const storage =
     : createWebStorage('local')
 
 const reducer = persistReducer(
-  { key: 'root', storage, whitelist: ['carrinho'] },
+  { key: 'root', storage, whitelist: ['carrinho', 'favoritos'] },
   combineReducers({
     auth: authReducer,
     carrinho: carrinhoReducer,
+    favoritos: favoritosReducer,
     modal: modalReducer,
   }),
 )

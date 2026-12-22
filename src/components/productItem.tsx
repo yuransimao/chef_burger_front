@@ -1,8 +1,8 @@
 'use client'
 
-import { SquarePlus } from 'lucide-react'
+import { Heart, SquarePlus } from 'lucide-react'
 import { FormatCurrency } from '@/helps/formatCurrency'
-import { useAbrirModal, useAppDispatch, useAuth } from '@/hooks'
+import { useAbrirModal, useAppDispatch, useAuth, useFavoritos } from '@/hooks'
 import type { Produto } from '@/interface/produto.interface'
 import { cn } from '@/lib/utils'
 import { adicionarAoCarrinho } from '@/store/carrinho'
@@ -14,16 +14,28 @@ export function ProductItem({ produto }: { produto: Produto }) {
   const { cliente } = useAuth()
   const abrirModal = useAbrirModal()
 
+  const { ids: favoritos, alternar } = useFavoritos()
+  const favorito = favoritos.includes(id)
+
   function adicionar() {
     if (cliente) dispatch(adicionarAoCarrinho({ id, nome, preco }))
     else abrirModal('login')
   }
 
   return (
-    <article className="flex flex-col rounded-lg border p-3 shadow-sm md:p-4">
+    <article className="relative flex flex-col rounded-lg border p-3 shadow-sm md:p-4">
       <div className={cn('relative h-36 overflow-hidden rounded-lg', !disponivel && 'opacity-50')}>
         <Imagem src={imageUrl} alt={nome} sizes="(min-width: 768px) 25vw, 50vw" />
       </div>
+      <button
+        type="button"
+        aria-pressed={favorito}
+        aria-label={`${nome} nos favoritos`}
+        onClick={() => (cliente ? alternar(id) : abrirModal('login'))}
+        className="absolute top-5 right-5 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
+      >
+        <Heart size={16} className={cn(favorito && 'fill-red-500 text-red-500')} />
+      </button>
       <div className="flex flex-1 flex-col gap-2 pt-4">
         <h3 className="text-sm font-semibold">{nome}</h3>
         <p className="line-clamp-2 text-xs text-muted-foreground">{descricao}</p>

@@ -8,6 +8,7 @@ import { CarrinhoGaveta, CarrinhoLateral } from '../carrinho'
 import { DialogPedido } from '../dialogPedido'
 import { DialogReserva } from '../dialogReserva'
 import { Header } from '../header'
+import { MenuMais } from '../sidebar/menuMais'
 import { Sidebar } from '../sidebar/sidebar'
 
 export function ContainerLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,7 @@ export function ContainerLayout({ children }: { children: React.ReactNode }) {
 
       <AlertUserDesative />
       <CarrinhoGaveta />
+      <MenuMais />
       <DialogPedido />
       <DialogReserva />
     </>

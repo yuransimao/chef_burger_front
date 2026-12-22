@@ -1,12 +1,8 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronDown, LogIn } from 'lucide-react'
-import { toast } from 'sonner'
-import { useAuth } from '@/hooks'
-import { mensagemErro } from '@/lib/axios'
-import { authService } from '@/services/authService'
+import { useAuth, useSair } from '@/hooks'
 import {
   Avatar, AvatarFallback, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -17,16 +13,7 @@ const iniciais = (nome: string) =>
 
 export function BtnSignIn() {
   const { cliente, pronto } = useAuth()
-  const router = useRouter()
-
-  async function sair() {
-    try {
-      await authService.sair()
-      router.push('/')
-    } catch (erro) {
-      toast.error(mensagemErro(erro, 'Não foi possível sair. Tente novamente.'))
-    }
-  }
+  const sair = useSair()
 
   if (!pronto) return <div className="h-10 w-20 animate-pulse rounded-sm bg-card" />
 

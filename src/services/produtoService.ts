@@ -15,6 +15,19 @@ export const produtoService = {
     return data
   },
 
+  async getTodos(): Promise<Produto[]> {
+    const produtos: Produto[] = []
+    let pagina = 1
+    let haMais = true
+    while (haMais) {
+      const { data, pagination } = await produtoService.getProdutos(pagina, 100, {})
+      produtos.push(...data)
+      haMais = pagination.hasNext
+      pagina += 1
+    }
+    return produtos
+  },
+
   /** Para a gestão: inclui os produtos de categorias inactivas. */
   async listar(page: number, search: string): Promise<PaginatedResponse<Produto>> {
     const { data } = await api.get<PaginatedResponse<Produto>>('/produtos/gestao', {
