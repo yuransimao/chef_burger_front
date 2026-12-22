@@ -33,8 +33,8 @@ function MenuLateral() {
 
   return (
     <aside className="item_scroll fixed bottom-0 left-0 z-30 hidden h-svh w-56 flex-col gap-6 overflow-y-auto rounded-r-lg bg-card px-2 py-6 lg:flex">
-      <Link href="/" className="flex shrink-0 justify-center">
-        <LogoImage />
+      <Link href="/" className="w-fit shrink-0 px-4">
+        <LogoImage className="w-14" />
       </Link>
       <nav aria-label="Principal" className="flex flex-1 flex-col gap-6">
         <Grupo titulo="Restaurante">
