@@ -63,7 +63,7 @@ export function MinhasNotificacoes() {
   const porLer = data?.porLer ?? 0
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">Notificações</h1>
         <Button
