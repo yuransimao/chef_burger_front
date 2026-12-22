@@ -18,7 +18,8 @@ export function ContainerLayout({ children }: { children: React.ReactNode }) {
 
   if (pathname === '/login' || pathname === '/signup') return <main>{children}</main>
 
-  const comCarrinho = pathname === '/' || pathname === '/search'
+  const comCarrinho =
+    pathname === '/' || pathname === '/search' || pathname.startsWith('/produto/')
 
   return (
     <>
