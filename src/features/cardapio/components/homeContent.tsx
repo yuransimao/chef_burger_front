@@ -12,10 +12,7 @@ export function HomeContent() {
     <div className="space-y-6">
       <h1 className="sr-only">Cardápio do Chef Burger</h1>
       <PromoBanner />
-      <section className="space-y-4">
-        <h2 className="font-semibold">Escolha uma categoria</h2>
-        <CategoriasList selecionada={categoriaId} onSelecionar={setCategoriaId} />
-      </section>
+      <CategoriasList selecionada={categoriaId} onSelecionar={setCategoriaId} />
       <section className="space-y-4">
         <h2 className="font-semibold">Menu</h2>
         <ProdutosList key={categoriaId} filters={categoriaId ? { categoriaId } : {}} />
