@@ -10,13 +10,15 @@ import { DialogReserva } from '@/features/reservas'
 import { cn } from '@/shared/lib/utils'
 import { useTempoReal } from '../_hooks/useTempoReal'
 
+const SEM_MENU = ['/login', '/signup', '/recuperar-senha', '/nova-senha']
+
 export function ContainerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   useSessao()
   useTempoReal()
   useSincronizarFavoritos()
 
-  if (pathname === '/login' || pathname === '/signup') return <main>{children}</main>
+  if (SEM_MENU.includes(pathname)) return <main>{children}</main>
 
   const comCarrinho =
     pathname === '/' || pathname === '/search' || pathname.startsWith('/produto/')

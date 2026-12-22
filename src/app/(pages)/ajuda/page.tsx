@@ -42,6 +42,11 @@ const PERGUNTAS = [
       'As mudanças dos seus pedidos, o cancelamento de reservas e os favoritos disponíveis. Estão no sino, no topo do site, e apagam-se ao fim de 90 dias.',
   },
   {
+    pergunta: 'Esqueci-me da palavra-passe. E agora?',
+    resposta:
+      'Na página de login, escolha "Esqueceu-se da palavra-passe?". Enviamos-lhe um email com um link para definir uma nova.',
+  },
+  {
     pergunta: 'Como mudo os meus dados ou a palavra-passe?',
     resposta: 'Na página Perfil. É lá também que pode eliminar a conta.',
   },

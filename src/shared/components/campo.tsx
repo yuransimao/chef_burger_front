@@ -9,13 +9,14 @@ interface CampoProps<T extends FieldValues, S>
   control: Control<T, unknown, S>
   name: FieldPath<T>
   label: string
+  placeholder: string
   icon?: React.ReactNode
   multilinha?: boolean
 }
 
 /** Campo de texto com etiqueta e mensagem de erro, ligado ao formulário. */
 export function Campo<T extends FieldValues, S>({
-  control, name, label, icon, multilinha, className, ...props
+  control, name, label, placeholder, icon, multilinha, className, ...props
 }: CampoProps<T, S>) {
   return (
     <FormField
@@ -26,7 +27,7 @@ export function Campo<T extends FieldValues, S>({
           <FormLabel>{label}</FormLabel>
           {multilinha ? (
             <FormControl>
-              <Textarea {...field} placeholder={props.placeholder} className="resize-none" />
+              <Textarea {...field} placeholder={placeholder} className="resize-none" />
             </FormControl>
           ) : (
             <div className="relative">
@@ -36,7 +37,12 @@ export function Campo<T extends FieldValues, S>({
                 </span>
               )}
               <FormControl>
-                <Input {...props} {...field} className={cn('h-10', icon && 'pl-9')} />
+                <Input
+                  {...props}
+                  {...field}
+                  placeholder={placeholder}
+                  className={cn('h-10', icon && 'pl-9')}
+                />
               </FormControl>
             </div>
           )}

@@ -51,9 +51,21 @@ function FormProduto({ produto, fechar }: { produto?: Produto; fechar: () => voi
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((dados) => guardar.mutate(dados))} className="space-y-4">
-        <Campo control={form.control} name="nome" label="Nome" />
-        <Campo multilinha control={form.control} name="descricao" label="Descrição (opcional)" />
-        <Campo control={form.control} name="preco" label="Preço (Kz)" inputMode="decimal" />
+        <Campo control={form.control} name="nome" label="Nome" placeholder="Ex.: Chef Duplo" />
+        <Campo
+          multilinha
+          control={form.control}
+          name="descricao"
+          label="Descrição (opcional)"
+          placeholder="Ex.: dois hambúrgueres, queijo e molho da casa"
+        />
+        <Campo
+          control={form.control}
+          name="preco"
+          label="Preço (Kz)"
+          placeholder="Ex.: 2500"
+          inputMode="decimal"
+        />
         <FormField
           control={form.control}
           name="categoriaId"
@@ -83,7 +95,13 @@ function FormProduto({ produto, fechar }: { produto?: Produto; fechar: () => voi
             </FormItem>
           )}
         />
-        <Campo control={form.control} name="imageUrl" label="Endereço da imagem" type="url" />
+        <Campo
+          control={form.control}
+          name="imageUrl"
+          label="Endereço da imagem"
+          placeholder="https://exemplo.com/imagem.png"
+          type="url"
+        />
         <Interruptor control={form.control} name="disponivel" label="Disponível para encomendar" />
         <BotaoPrincipal type="submit" className="w-full" aCarregar={guardar.isPending}>
           Guardar

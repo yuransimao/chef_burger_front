@@ -39,9 +39,21 @@ function FormCategoria({ categoria, fechar }: { categoria?: Categoria; fechar: (
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((dados) => guardar.mutate(dados))} className="space-y-4">
-        <Campo control={form.control} name="nome" label="Nome" />
-        <Campo multilinha control={form.control} name="descricao" label="Descrição (opcional)" />
-        <Campo control={form.control} name="imageUrl" label="Endereço da imagem" type="url" />
+        <Campo control={form.control} name="nome" label="Nome" placeholder="Ex.: Hambúrgueres" />
+        <Campo
+          multilinha
+          control={form.control}
+          name="descricao"
+          label="Descrição (opcional)"
+          placeholder="Ex.: grelhados na hora"
+        />
+        <Campo
+          control={form.control}
+          name="imageUrl"
+          label="Endereço da imagem"
+          placeholder="https://exemplo.com/imagem.png"
+          type="url"
+        />
         <Interruptor control={form.control} name="ativo" label="Visível no menu" />
         <BotaoPrincipal type="submit" className="w-full" aCarregar={guardar.isPending}>
           Guardar

@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Lock, Mail } from 'lucide-react'
 import { z } from 'zod'
@@ -38,6 +39,7 @@ export function FormLogin({ destino }: { destino: string }) {
           label="Email"
           type="email"
           autoComplete="email"
+          placeholder="nome@exemplo.com"
           icon={<Mail />}
         />
         <Campo
@@ -46,8 +48,15 @@ export function FormLogin({ destino }: { destino: string }) {
           label="Palavra-passe"
           type="password"
           autoComplete="current-password"
+          placeholder="A sua palavra-passe"
           icon={<Lock />}
         />
+        <Link
+          href={`/recuperar-senha?voltar=${encodeURIComponent(destino)}`}
+          className="block w-fit text-sm text-muted-foreground hover:text-foreground hover:underline"
+        >
+          Esqueceu-se da palavra-passe?
+        </Link>
         {errors.root && (
           <p role="alert" className="text-sm text-destaque">
             {errors.root.message}
