@@ -40,13 +40,21 @@ export function FormSignup({ destino }: { destino: string }) {
   return (
     <Form {...form}>
       <form onSubmit={registar} className="space-y-4" noValidate>
-        <Campo control={form.control} name="nome" label="Nome" autoComplete="name" icon={<User />} />
+        <Campo
+          control={form.control}
+          name="nome"
+          label="Nome"
+          autoComplete="name"
+          placeholder="O seu nome completo"
+          icon={<User />}
+        />
         <Campo
           control={form.control}
           name="email"
           label="Email"
           type="email"
           autoComplete="email"
+          placeholder="nome@exemplo.com"
           icon={<Mail />}
         />
         <Campo
@@ -63,6 +71,7 @@ export function FormSignup({ destino }: { destino: string }) {
           name="endereco"
           label="Endereço"
           autoComplete="street-address"
+          placeholder="Rua, número e bairro"
           icon={<MapPinned />}
         />
         <Campo
@@ -71,6 +80,7 @@ export function FormSignup({ destino }: { destino: string }) {
           label="Palavra-passe"
           type="password"
           autoComplete="new-password"
+          placeholder="Mínimo de 8 caracteres"
           icon={<Lock />}
         />
         {errors.root && (

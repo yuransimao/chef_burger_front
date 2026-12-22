@@ -39,9 +39,26 @@ function FormMesa({ mesa, fechar }: { mesa?: Mesa; fechar: () => void }) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((dados) => guardar.mutate(dados))} className="space-y-4">
-        <Campo control={form.control} name="numero" label="Número" inputMode="numeric" />
-        <Campo control={form.control} name="capacidade" label="Lugares" inputMode="numeric" />
-        <Campo control={form.control} name="localizacao" label="Localização (opcional)" />
+        <Campo
+          control={form.control}
+          name="numero"
+          label="Número"
+          placeholder="Ex.: 12"
+          inputMode="numeric"
+        />
+        <Campo
+          control={form.control}
+          name="capacidade"
+          label="Lugares"
+          placeholder="Ex.: 4"
+          inputMode="numeric"
+        />
+        <Campo
+          control={form.control}
+          name="localizacao"
+          label="Localização (opcional)"
+          placeholder="Ex.: esplanada"
+        />
         <Interruptor control={form.control} name="ativo" label="Disponível para reservas e pedidos" />
         <BotaoPrincipal type="submit" className="w-full" aCarregar={guardar.isPending}>
           Guardar

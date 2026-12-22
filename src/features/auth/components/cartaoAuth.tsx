@@ -10,7 +10,7 @@ interface CartaoAuthProps {
   children: React.ReactNode
 }
 
-/** Aspecto comum das páginas de login e de registo. */
+/** Aspecto comum das páginas de login, de registo e de recuperação da palavra-passe. */
 export function CartaoAuth({ titulo, pergunta, alternativa, destino, children }: CartaoAuthProps) {
   return (
     <div className="flex min-h-svh items-center justify-center p-4">

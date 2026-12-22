@@ -17,7 +17,7 @@ const SECCOES = [
   {
     titulo: 'Quem os vê',
     texto:
-      'Só a equipa do restaurante. O nome e o telefone aparecem nos pedidos e nas reservas. Não vendemos nem partilhamos os seus dados.',
+      'Só a equipa do restaurante. O nome e o telefone aparecem nos pedidos e nas reservas. Não vendemos os seus dados. O serviço de email Brevo só recebe o seu nome e email quando pede para recuperar a palavra-passe.',
   },
   {
     titulo: 'Cookies',

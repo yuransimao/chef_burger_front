@@ -53,13 +53,27 @@ function FormDados({ cliente }: { cliente: Cliente }) {
   return (
     <Form {...form}>
       <form onSubmit={guardar} className="space-y-4" noValidate>
-        <Campo control={form.control} name="nome" label="Nome" autoComplete="name" />
-        <Campo control={form.control} name="telefone" label="Telefone" type="tel" autoComplete="tel" />
+        <Campo
+          control={form.control}
+          name="nome"
+          label="Nome"
+          autoComplete="name"
+          placeholder="O seu nome completo"
+        />
+        <Campo
+          control={form.control}
+          name="telefone"
+          label="Telefone"
+          type="tel"
+          autoComplete="tel"
+          placeholder="+244 923 456 789"
+        />
         <Campo
           control={form.control}
           name="endereco"
           label="Endereço"
           autoComplete="street-address"
+          placeholder="Rua, número e bairro"
         />
         <BotaoPrincipal type="submit" aCarregar={form.formState.isSubmitting}>
           Guardar
@@ -92,6 +106,7 @@ function FormSenha() {
           control={form.control}
           name="senhaActual"
           label="Palavra-passe actual"
+          placeholder="A palavra-passe que usa agora"
           type="password"
           autoComplete="current-password"
         />
@@ -99,6 +114,7 @@ function FormSenha() {
           control={form.control}
           name="novaSenha"
           label="Nova palavra-passe"
+          placeholder="Mínimo de 8 caracteres"
           type="password"
           autoComplete="new-password"
         />
@@ -135,6 +151,7 @@ function FormEliminar() {
           control={form.control}
           name="senha"
           label="Confirme com a sua palavra-passe"
+          placeholder="A sua palavra-passe"
           type="password"
           autoComplete="current-password"
         />
