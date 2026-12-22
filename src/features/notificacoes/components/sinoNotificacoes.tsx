@@ -10,7 +10,7 @@ import {
 import { useAbrirNotificacao, useNotificacoes } from '../hooks/useNotificacoes'
 import { ConteudoNotificacao } from './conteudoNotificacao'
 
-const NO_SUBMENU = 8
+const NO_SUBMENU = 4
 
 function Sino() {
   const { data, isError } = useNotificacoes('todas', 1, NO_SUBMENU)
