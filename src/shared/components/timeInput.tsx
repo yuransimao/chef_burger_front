@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef } from 'react'
 import IMask, { type InputMask } from 'imask'
 import { Input } from './ui'

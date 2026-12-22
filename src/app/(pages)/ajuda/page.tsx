@@ -34,7 +34,12 @@ const PERGUNTAS = [
   {
     pergunta: 'Onde ficam os favoritos?',
     resposta:
-      'Ficam guardados no navegador onde os escolheu. Noutro telemóvel ou computador, terá de os escolher de novo.',
+      'Na sua conta. Aparecem em qualquer telemóvel ou computador onde entrar, e todos os dias dizemos-lhe quais estão disponíveis.',
+  },
+  {
+    pergunta: 'Que notificações recebo?',
+    resposta:
+      'As mudanças dos seus pedidos, o cancelamento de reservas e os favoritos disponíveis. Estão no sino, no topo do site, e apagam-se ao fim de 90 dias.',
   },
   {
     pergunta: 'Como mudo os meus dados ou a palavra-passe?',

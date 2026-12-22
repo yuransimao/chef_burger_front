@@ -2,16 +2,19 @@
 
 import { usePathname } from 'next/navigation'
 import { AlertUserDesative, useSessao } from '@/features/auth'
+import { useSincronizarFavoritos } from '@/features/cardapio'
 import { CarrinhoGaveta, CarrinhoLateral } from '@/features/carrinho'
 import { Header, MenuMais, Sidebar } from '@/features/navegacao'
-import { DialogPedido, useTempoReal } from '@/features/pedidos'
+import { DialogPedido } from '@/features/pedidos'
 import { DialogReserva } from '@/features/reservas'
 import { cn } from '@/shared/lib/utils'
+import { useTempoReal } from '../_hooks/useTempoReal'
 
 export function ContainerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   useSessao()
   useTempoReal()
+  useSincronizarFavoritos()
 
   if (pathname === '/login' || pathname === '/signup') return <main>{children}</main>
 

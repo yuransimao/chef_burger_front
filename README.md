@@ -45,12 +45,12 @@ O código segue uma arquitectura conduzida por funcionalidades: tudo o que serve
 | `src/store` | Junta os estados das funcionalidades numa só store do Redux. |
 | `src/providers` | Contextos globais (Redux e TanStack Query). |
 
-As funcionalidades são `auth`, `perfil`, `cardapio` (produtos, categorias e favoritos), `carrinho`, `mesas`, `reservas`, `pedidos` (inclui o tempo real), `equipa`, `relatorios` e `navegacao`. Cada uma tem só as subpastas de que precisa:
+As funcionalidades são `auth`, `perfil`, `cardapio` (produtos, categorias e favoritos), `carrinho`, `mesas`, `reservas`, `pedidos`, `notificacoes`, `equipa`, `relatorios` e `navegacao`. Cada uma tem só as subpastas de que precisa:
 
 ```
 features/pedidos/
   components/   ecrãs e peças
-  hooks/        dados do servidor e tempo real
+  hooks/        dados do servidor
   services/     chamadas à API
   types/        tipos
   utils/        regras e filtros
@@ -65,6 +65,12 @@ Regras, verificadas pelo ESLint:
 ## Sessão
 
 O navegador chama sempre `/api/...`, que o Next.js encaminha para o backend. A sessão fica num cookie `httpOnly`; o token de acesso, de 15 minutos, fica só em memória e é renovado sozinho.
+
+## Tempo real e notificações
+
+`src/app/_hooks/useTempoReal.ts` mantém uma só ligação Socket.IO. Quando chega um pedido ou uma notificação, manda actualizar as listas dessa funcionalidade.
+
+Os favoritos ficam na conta, com uma cópia no navegador. As mudanças feitas sem ligação ficam pendentes e seguem quando ela voltar.
 
 ## Papéis
 

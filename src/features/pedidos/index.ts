@@ -1,6 +1,6 @@
 export { DialogPedido } from './components/dialogPedido'
 export { MeusPedidos } from './components/meusPedidos'
 export { QuadroPedidos } from './components/quadroPedidos'
-export { useTempoReal } from './hooks/useTempoReal'
+export { PEDIDO_KEYS } from './hooks/usePedidos'
 export type { StatusPedido } from './types/pedido'
 export { ESTADO_PEDIDO } from './utils/estados'

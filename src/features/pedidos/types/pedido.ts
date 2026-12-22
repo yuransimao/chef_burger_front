@@ -30,8 +30,3 @@ export interface CreatePedidoDto {
   observacoes?: string
   itens: { produtoId: number; quantidade: number }[]
 }
-
-export interface PedidoEvento {
-  type: 'PEDIDO_CREATED' | 'PEDIDO_STATUS_CHANGED'
-  data: Pedido
-}
