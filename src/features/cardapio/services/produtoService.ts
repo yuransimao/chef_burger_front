@@ -14,6 +14,16 @@ export const produtoService = {
     return data
   },
 
+  async getProduto(id: number): Promise<Produto> {
+    const { data } = await api.get<Produto>(`/produtos/${id}`)
+    return data
+  },
+
+  async getDestaques(): Promise<Produto[]> {
+    const { data } = await api.get<Produto[]>('/produtos/destaques')
+    return data
+  },
+
   async getTodos(): Promise<Produto[]> {
     const produtos: Produto[] = []
     let pagina = 1

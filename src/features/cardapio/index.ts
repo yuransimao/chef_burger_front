@@ -1,3 +1,4 @@
+export { DetalheProduto } from './components/detalheProduto'
 export { GestaoCategorias } from './components/gestaoCategorias'
 export { GestaoProdutos } from './components/gestaoProdutos'
 export { HomeContent } from './components/homeContent'
