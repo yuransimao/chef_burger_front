@@ -1,19 +1,10 @@
-import React from 'react'
-import Image from "next/image"
-function LogoImage() {
+import Image from 'next/image'
+import { cn } from '@/lib/utils'
+
+export function LogoImage({ className }: { className?: string }) {
   return (
-    <div className='h-14 lg:block hidden'>
-         <Image
-            height={0}
-            width={0}
-            className="max-h-full w-full object-contain"
-            sizes="100%"
-            quality={100}
-            src="/chefburger.png"
-            alt='logo'
-            />
+    <div className={cn('relative h-14 w-40', className)}>
+      <Image fill priority sizes="200px" className="object-contain" src="/chefburger.png" alt="Chef Burger" />
     </div>
   )
 }
-
-export {LogoImage}

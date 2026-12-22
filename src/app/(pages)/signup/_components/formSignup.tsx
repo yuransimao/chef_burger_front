@@ -1,155 +1,87 @@
 'use client'
 
-import React from 'react'
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
-import { Button } from "@/components/ui/button"
-import {Form,FormControl,FormField,FormItem,FormMessage, InputContainer} from "@/components"
-import { Mail, Lock, Phone,MapPinned,Loader2  } from 'lucide-react';
-import { CreateUserData } from '@/services/authService';
-import { useAuth } from '@/hooks/useAuth';
-import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useRouter } from 'next/navigation'
+import { Lock, Mail, MapPinned, Phone, User } from 'lucide-react'
 import { toast } from 'sonner'
+import { z } from 'zod'
+import { BotaoPrincipal, Campo, Form } from '@/components'
+import { campos } from '@/helps/validacao'
+import { mensagemErro } from '@/lib/axios'
+import { authService } from '@/services/authService'
 
-const formSchema = z.object({
-  email: z.string({
-      required_error: "O email é obrigatorio",
-      message: "O email é obrigatorio"
-    }).email({
-      message: "Insira um endereço de email válido", 
-    }),
-    password: z.string().min(8,{
-      message: "Senha deve ter pelo menos 8 caracteres",
-    }).max(20,{ message: "Senha deve ter pelo menos 20 caracte"}),
-    endereco: z.string()
-    .min(5, { message: "Endereço deve ter no mínimo 5 caracteres" })
-    .max(100, { message: "Endereço muito longo" }),
-    phone: z.string()
-    .regex(/^(\+244\s?)?9\d{8}$/, {
-      message: "Número de telefone inválido (ex: +244 923456789 ou 923456789)"
-    })
+const schema = z.object({
+  nome: campos.nome,
+  email: campos.email,
+  telefone: campos.telefone,
+  endereco: campos.endereco,
+  senha: campos.novaSenha,
 })
 
-function FormSignup() {
-  const router = useRouter();
-  const { register, loading, clearError } = useAuth();
-  const form = useForm<z.infer<typeof formSchema>>({
-      resolver: zodResolver(formSchema)
-    })
-  
-   async function onSubmit(values: z.infer<typeof formSchema>) {
-    try {
-     
-      clearError();
-      
-     
-      const userData: CreateUserData = {
-        email: values.email,
-        password: values.password,
-        phone: values.phone,
-        endereco: values.endereco,
-       
-        nome: values.email.split('@')[0] 
-      };
+export function FormSignup({ destino }: { destino: string }) {
+  const router = useRouter()
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { nome: '', email: '', telefone: '', endereco: '', senha: '' },
+  })
+  const { errors, isSubmitting } = form.formState
 
-     
-      await register(userData);
-      
-      
-     
-      
-     toast.success('Conta criada com sucesso!');
-      form.reset();
-      router.push('/');
-      
-    } catch (error) {
-      console.error('Erro no registro:', error);
-     
+  const registar = form.handleSubmit(async (dados) => {
+    try {
+      await authService.registar(dados)
+      toast.success('Conta criada com sucesso')
+      router.replace(destino)
+    } catch (erro) {
+      form.setError('root', { message: mensagemErro(erro, 'Não foi possível criar a conta') })
     }
-  }
+  })
+
   return (
-     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
+    <Form {...form}>
+      <form onSubmit={registar} className="space-y-4" noValidate>
+        <Campo control={form.control} name="nome" label="Nome" autoComplete="name" icon={<User />} />
+        <Campo
           control={form.control}
           name="email"
-          render={({ field }) => (
-            <FormItem>
-              
-              <FormControl>
-                
-                <InputContainer icon={<Mail size={20}/>} 
-                title="Email" field={field} type={'email'}/>
-              </FormControl>
-              
-              <FormMessage className='text-xs'/>
-            </FormItem>
-          )}
+          label="Email"
+          type="email"
+          autoComplete="email"
+          icon={<Mail />}
         />
-         <div className='flex items-center gap-2'>
-          <FormField
+        <Campo
           control={form.control}
-          name="phone"
-          render={({ field }) => (
-            <FormItem>
-              
-              <FormControl>
-                
-                <InputContainer icon={<Phone size={20}/>} 
-                title="Telefone" field={field} type="number"/>
-              </FormControl>
-              
-              <FormMessage className='text-xs'/>
-            </FormItem>
-          )}
+          name="telefone"
+          label="Telefone"
+          type="tel"
+          autoComplete="tel"
+          placeholder="+244 923 456 789"
+          icon={<Phone />}
         />
-        <FormField
+        <Campo
           control={form.control}
           name="endereco"
-          render={({ field }) => (
-            <FormItem>
-              
-              <FormControl>
-                
-                <InputContainer icon={<MapPinned size={20}/>} 
-                title="Endereço" field={field} type="text"/>
-              </FormControl>
-              
-              <FormMessage className='text-xs'/>
-            </FormItem>
-          )}
+          label="Endereço"
+          autoComplete="street-address"
+          icon={<MapPinned />}
         />
-        </div>
-        <FormField
+        <Campo
           control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              
-              <FormControl>
-                
-                <InputContainer icon={<Lock size={20}/>} 
-                title="Password" field={field} type="password"/>
-              </FormControl>
-              
-              <FormMessage className='text-xs'/>
-            </FormItem>
-          )}
+          name="senha"
+          label="Palavra-passe"
+          type="password"
+          autoComplete="new-password"
+          icon={<Lock />}
         />
-        <Button type="submit" className="w-full bg-red-500 text-white duration-300 transition-colors hover:bg-700">
-          {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Criando conta...
-              </>
-            ) : (
-              'Criar Conta'
-            )}
-        </Button>
+        {errors.root && (
+          <p role="alert" className="text-sm text-red-400">
+            {errors.root.message}
+          </p>
+        )}
+        <BotaoPrincipal type="submit" className="w-full" aCarregar={isSubmitting}>
+          Criar conta
+        </BotaoPrincipal>
       </form>
     </Form>
   )
 }
-
-export {FormSignup}

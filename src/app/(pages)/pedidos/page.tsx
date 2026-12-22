@@ -1,27 +1,13 @@
-import React from 'react'
-import { MeusPedidosTable} from "./_components/meuspedidos"
+import type { Metadata } from 'next'
+import { RequerLogin } from '@/components'
+import { MeusPedidos } from './_components/meusPedidos'
 
-import type { Metadata } from "next";
+export const metadata: Metadata = { title: 'Pedidos' }
 
-
-export const metadata: Metadata = {
-  title: "Pedidos | Chef Burguer",
-  description: "Aproveite o melhor do nosso cardápio.",
-};
-
-
-function Pedidos() {
-  
-
+export default function Pedidos() {
   return (
-    <div>
-     
-      < MeusPedidosTable/>
-      </div>
+    <RequerLogin>
+      <MeusPedidos />
+    </RequerLogin>
   )
 }
-
-export default Pedidos
-
-
-

@@ -1,54 +1,35 @@
-// services/reserva.service.ts
-import { api } from '@/lib/axios';
-import { Reserva, CreateReservaDto, UpdateReservaDto } from '@/interface/reserva.interface';
+import { api } from '@/lib/axios'
+import type { CreateReservaDto, Reserva, StatusReserva } from '@/interface/reserva.interface'
+
+export interface HorarioMesa {
+  mesaId: number
+  dataHora: string
+  duracao: number
+}
 
 export const reservaService = {
-  // Criar nova reserva
-  async criarReserva(data: CreateReservaDto): Promise<Reserva> {
-    const response = await api.post('/reservas', data);
-    return response.data;
+  async criarReserva(dto: CreateReservaDto): Promise<Reserva> {
+    const { data } = await api.post<Reserva>('/reservas', dto)
+    return data
   },
 
-  
   async getMinhasReservas(): Promise<Reserva[]> {
-    const response = await api.get('/reservas/minhas');
-    return response.data;
+    const { data } = await api.get<Reserva[]>('/reservas/minhas')
+    return data
   },
 
-  
-  async verificarDisponibilidade(
-    mesaId: string,
-    dataHora: string,
-    duracao: number
-  ): Promise<{ disponivel: boolean; conflitos?: unknown[] }> {
-    const response = await api.get('/reservas/disponibilidade', {
-      params: {
-        mesaId,
-        dataHora,
-        duracao: duracao.toString()
-      }
-    });
-    return response.data;
+  async listar(status: StatusReserva): Promise<Reserva[]> {
+    const { data } = await api.get<Reserva[]>('/reservas', { params: { status } })
+    return data
   },
 
-  
-  async atualizarReserva(
-    id: number,
-    data: UpdateReservaDto
-  ): Promise<Reserva> {
-    const response = await api.put(`/reservas/${id}`, data);
-    return response.data;
+  async verificarDisponibilidade(params: HorarioMesa): Promise<{ disponivel: boolean }> {
+    const { data } = await api.get<{ disponivel: boolean }>('/reservas/disponibilidade', { params })
+    return data
   },
 
-  
   async cancelarReserva(id: number): Promise<Reserva> {
-    const response = await api.put(`/reservas/${id}/cancelar`);
-    return response.data;
+    const { data } = await api.put<Reserva>(`/reservas/${id}/cancelar`)
+    return data
   },
-
- 
-  async getReservaPorId(id: number): Promise<Reserva> {
-    const response = await api.get(`/reservas/${id}`);
-    return response.data;
-  }
-};
+}

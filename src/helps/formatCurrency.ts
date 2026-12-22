@@ -1,7 +1,3 @@
-export function FormatCurrency (value:number) {
-        return new Intl.NumberFormat("pt-AO",{
-                style: 'currency',
-                currency:'AOA'
-        }).format(value)
-                    
-     }
+const kwanza = new Intl.NumberFormat('pt-AO', { style: 'currency', currency: 'AOA' })
+
+export const FormatCurrency = (valor: number | string) => kwanza.format(Number(valor))

@@ -1,30 +1,17 @@
 'use client'
 
-import React, { useRef} from 'react'
+import { useEffect, useState } from 'react'
 import { Provider } from 'react-redux'
-import { PersistGate } from 'redux-persist/integration/react'
-import { makeStore } from './store'
 import { persistStore } from 'redux-persist'
-
+import { makeStore } from './store'
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const storeRef = useRef<ReturnType<typeof makeStore> | null>(null)
-  const persistorRef = useRef<ReturnType<typeof persistStore> | null>(null)
+  const [store] = useState(makeStore)
 
-  if (!storeRef.current) {
-    const store = makeStore()
-    storeRef.current = store
-    persistorRef.current = persistStore(store)
-  }
-  
+  // Só depois da hidratação, para o HTML do servidor e o do navegador coincidirem.
+  useEffect(() => {
+    persistStore(store)
+  }, [store])
 
-  return (
-    <Provider store={storeRef.current}>
-    {persistorRef.current && (
-      <PersistGate loading={null} persistor={persistorRef.current}>
-        {children}
-      </PersistGate>
-    )}
-  </Provider>
-  )
+  return <Provider store={store}>{children}</Provider>
 }

@@ -1,69 +1,124 @@
 'use client'
 
-import React from 'react'
-import { Card } from '../ui'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { BookOpenText, BookCheck } from 'lucide-react'
-import clsx from 'clsx'
+import { Ellipsis, LayoutDashboard, NotebookPen, ShoppingCart } from 'lucide-react'
+import { useAbrirModal, useAppDispatch, useAuth, useCarrinho } from '@/hooks'
+import { cn } from '@/lib/utils'
+import { abrirModal as abrirSemLogin } from '@/store/modalSlice'
 import { LogoImage } from '../logoImage'
-import {BtnOpenSheetcarrinho} from "../btnopenSheetcarrinho"
+import { estiloLinha, ItemMenu, ItemSessao, useActivo } from './itemMenu'
+import {
+  AJUDA, FAVORITOS, MENU, PEDIDOS, PERFIL, PRIVACIDADE, RESERVAS, type Ligacao,
+} from './ligacoes'
 
-function Sidebar() {
-  const pathname = usePathname()
+const PAINEL: Ligacao = { href: '/painel', titulo: 'Painel', icone: LayoutDashboard }
 
-  const itemNav = [
-    {
-      href: '/',
-      icon: <BookOpenText size={18} />,
-      title: 'Menu',
-    },
-    {
-      href: '/pedidos',
-      icon: <BookCheck size={18} />,
-      title: 'Pedidos',
-    }
-  ]
-
+function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className='w-full lg:w-56 fixed  lg:bottom-0 bottom-20 bg-transparent lg:h-svh z-30 h-10'>
-      <Card className='lg:h-full rounded-tl-none rounded-bl-none rounded-tr-none rounded-br-none  lg:rounded-tr-lg lg:rounded-br-lg lg:bg-card bg-black'>
-        <div className='flex flex-row lg:flex-col  items-center justify-center lg:space-y-16 lg:gap-0 gap-4 lg:px-0 px-4 '>
-          <div className="inline-block "> 
-            <Link href="/">
-            
-            <LogoImage/> 
-            </Link>
-          </div>
-
-          <nav className=' lg:space-y-6  gap-x-4 flex items-center lg:flex-col flex-row w-full lg:w-auto '>
-            {itemNav.map((item, index) => {
-              const isActive = pathname === item.href
-              return (
-                <Link
-                  href={item.href}
-                  key={index}
-                  className={clsx(
-                    'flex items-center flex-col lg:flex-row gap-3 lg:px-6  px-2 py-3 rounded-sm transition-colors w-full ',
-                    isActive
-                      ? 'lg:!bg-red-500/5 text-primary font-semibold'
-                      : 'text-muted-foreground hover:!bg-red-500/5 hover:text-primary'
-                  )}
-                >
-                  <span>{item.icon}</span>
-                  <span className="whitespace-nowrap ">{item.title}</span>
-                </Link>
-              )
-            })}
-
-            <BtnOpenSheetcarrinho/>
-          </nav>
-
-          
-        </div>
-      </Card>
+    <div role="group" aria-label={titulo} className="space-y-1">
+      <p aria-hidden className="px-4 pb-1 text-xs font-medium text-muted-foreground">
+        {titulo}
+      </p>
+      {children}
     </div>
   )
 }
 
-export { Sidebar }
+/** Barra lateral, em ecrãs grandes. */
+function MenuLateral() {
+  const { daEquipa } = useAuth()
+  const abrirModal = useAbrirModal()
+
+  return (
+    <aside className="item_scroll fixed bottom-0 left-0 z-30 hidden h-svh w-56 flex-col gap-6 overflow-y-auto rounded-r-lg bg-card px-2 py-6 lg:flex">
+      <Link href="/" className="flex shrink-0 justify-center">
+        <LogoImage />
+      </Link>
+      <nav aria-label="Principal" className="flex flex-1 flex-col gap-6">
+        <Grupo titulo="Restaurante">
+          <ItemMenu ligacao={MENU} />
+          <ItemMenu ligacao={FAVORITOS} />
+          <button type="button" className={estiloLinha()} onClick={() => abrirModal('reserva')}>
+            <NotebookPen size={18} aria-hidden />
+            Fazer reserva
+          </button>
+          {daEquipa && <ItemMenu ligacao={PAINEL} />}
+        </Grupo>
+        <Grupo titulo="A minha conta">
+          <ItemMenu ligacao={PEDIDOS} />
+          <ItemMenu ligacao={RESERVAS} />
+          <ItemMenu ligacao={PERFIL} />
+        </Grupo>
+        <div className="mt-auto space-y-1 border-t pt-4">
+          <ItemMenu ligacao={AJUDA} />
+          <ItemMenu ligacao={PRIVACIDADE} />
+          <ItemSessao />
+        </div>
+      </nav>
+    </aside>
+  )
+}
+
+const estiloBarra = (activo = false) =>
+  cn(
+    'relative flex min-w-0 flex-1 flex-col items-center gap-1.5 py-3 text-xs transition-colors',
+    activo ? 'font-semibold text-primary' : 'text-muted-foreground',
+  )
+
+/** Barra inferior, em telemóveis e tablets. */
+function BarraInferior() {
+  const { daEquipa } = useAuth()
+  const { quantidade } = useCarrinho()
+  const abrirModal = useAbrirModal()
+  const dispatch = useAppDispatch()
+  const activo = useActivo()
+
+  const ligacao = ({ href, titulo, icone: Icone }: Ligacao) => (
+    <Link
+      href={href}
+      aria-current={activo(href) ? 'page' : undefined}
+      className={estiloBarra(activo(href))}
+    >
+      <Icone size={18} aria-hidden />
+      {titulo}
+    </Link>
+  )
+
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed bottom-0 left-0 z-30 flex w-full border-t bg-card px-1 lg:hidden"
+    >
+      {ligacao(MENU)}
+      {ligacao(PEDIDOS)}
+      <button type="button" className={estiloBarra()} onClick={() => abrirModal('reserva')}>
+        <NotebookPen size={18} aria-hidden />
+        Reservar
+      </button>
+      <button type="button" className={estiloBarra()} onClick={() => abrirModal('carrinho')}>
+        <ShoppingCart size={18} aria-hidden />
+        Carrinho
+        {quantidade > 0 && (
+          <span className="absolute top-1 left-1/2 ml-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs text-white">
+            {quantidade}
+            <span className="sr-only"> no carrinho</span>
+          </span>
+        )}
+      </button>
+      {daEquipa && ligacao(PAINEL)}
+      <button type="button" className={estiloBarra()} onClick={() => dispatch(abrirSemLogin('mais'))}>
+        <Ellipsis size={18} aria-hidden />
+        Mais
+      </button>
+    </nav>
+  )
+}
+
+export function Sidebar() {
+  return (
+    <>
+      <MenuLateral />
+      <BarraInferior />
+    </>
+  )
+}

@@ -1,22 +1,8 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import { mesaService} from '@/services/mesaService';
-import {Mesa} from "@/interface/mesa.interface"
+import { useQuery } from '@tanstack/react-query'
+import { mesaService } from '@/services/mesaService'
 
-interface UseMesasDisponiveisParams {
-  options?: Omit<UseQueryOptions<Mesa[]>, 'queryKey' | 'queryFn'>;
-}
-export const useMesasDisponiveis = ({ 
-  options = {},
-  refetchInterval 
-}: UseMesasDisponiveisParams & { 
-  refetchInterval?: number 
-} = {}) => {
-  return useQuery({
+export const useMesasDisponiveis = () =>
+  useQuery({
     queryKey: ['mesas', 'disponiveis'],
-    queryFn: () => mesaService.getMesasDisponiveis(),
-    staleTime: 2 * 60 * 1000,
-    refetchInterval: refetchInterval || 30000, // Atualiza a cada 30s por padrão
-    refetchOnWindowFocus: true,
-    ...options,
-  });
-};
+    queryFn: mesaService.getMesasDisponiveis,
+  })

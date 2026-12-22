@@ -1,76 +1,36 @@
-'use client';
-import { useState, useEffect } from 'react';
-import { useProdutos } from '@/hooks/useProdutos';
-import { ProductItem, RenderPagination} from "./";
-import { ProdutoFilters } from '@/interface/produto.interface';
+'use client'
 
-interface ProdutosListProps {
-  filters?: ProdutoFilters;
-}
+import { useState } from 'react'
+import { Frown } from 'lucide-react'
+import { useProdutos } from '@/hooks'
+import type { ProdutoFilters } from '@/interface/produto.interface'
+import { cn } from '@/lib/utils'
+import { ACarregar, Aviso, ErroAoCarregar } from './estados'
+import { Paginacao } from './paginacao'
+import { ProductItem } from './productItem'
 
-export function ProdutosList({ filters = {} }: ProdutosListProps) {
-  const [page, setPage] = useState(1);
-  const [limit] = useState(10);
+/** Ao mudar os filtros, mudar também a `key`, para voltar à primeira página. */
+export function ProdutosList({ filters }: { filters: ProdutoFilters }) {
+  const [page, setPage] = useState(1)
+  const { data, error, isPending, isPlaceholderData, refetch } = useProdutos(page, filters)
 
-  
-  useEffect(() => {
-    setPage(1);
-  }, [filters]);
+  if (isPending) return <ACarregar texto="A carregar produtos..." />
+  if (error) return <ErroAoCarregar erro={error} repetir={refetch} />
+  if (data.data.length === 0) return <Aviso icon={Frown} titulo="Nenhum produto encontrado" />
 
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    isFetching,
-  } = useProdutos({
-    page,
-    limit,
-    filters,
-  });
-
-  if (isError) {
-    return (
-      <div className="text-red-500 text-center p-4">
-        Erro ao carregar produtos: {error?.message}
-      </div>
-    );
+  function mudarPagina(pagina: number) {
+    setPage(pagina)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
-    <div className="container lg:mx-auto md:mx-auto py-4">
-      {/* Loading indicator */}
-      {isFetching &&  (
-        <div className="w-full">
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-400"></div>
-          </div>
-        </div>
-      )}
-
-      {isLoading ? (
-        <div className="text-center p-8">Carregando produtos...</div>
-      ) : (
-        <>
-          {/* Mostrar mensagem se não há produtos */}
-          {(!data?.data || data.data.length === 0) ? (
-            <div className="text-center p-8 text-gray-500">
-              Nenhum produto encontrado para esta categoria.
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
-                {data.data.map((produto) => (
-                  <ProductItem {...produto} key={produto.id} />
-                ))}
-              </div>
-
-              {/* Paginação */}
-              <RenderPagination data={data} setPage={setPage} />
-            </>
-          )}
-        </>
-      )}
+    <div className={cn('transition-opacity', isPlaceholderData && 'opacity-50')}>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
+        {data.data.map((produto) => (
+          <ProductItem key={produto.id} produto={produto} />
+        ))}
+      </div>
+      <Paginacao pagination={data.pagination} onMudar={mudarPagina} />
     </div>
-  );
+  )
 }

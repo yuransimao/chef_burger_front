@@ -1,94 +1,56 @@
-import Image from "next/image";
-import { useCategoriasAtivas } from "@/hooks/useCategoriasAtivas";
-import { Categoria } from "@/interface/categoria.interface";
+'use client'
+
+import { useCategoriasAtivas } from '@/hooks'
+import { cn } from '@/lib/utils'
+import { Imagem } from './imagem'
 
 interface CategoriasListProps {
-  onCategoriaSelect?: (categoria: Categoria) => void;
-  onVerTodos?: () => void;
-  categoriaSelecionada?: number | null;
-  mostrarVerTodos?: boolean;
+  selecionada: number | null
+  onSelecionar: (id: number | null) => void
 }
 
-export const CategoriasList = ({ 
-  onCategoriaSelect, 
-  onVerTodos,
-  categoriaSelecionada,
-  mostrarVerTodos = true
-}: CategoriasListProps) => {
-  const { data: categorias, isLoading, error } = useCategoriasAtivas();
+export function CategoriasList({ selecionada, onSelecionar }: CategoriasListProps) {
+  const { data: categorias, isPending, isError } = useCategoriasAtivas()
 
-  if (isLoading) {
+  if (isPending) {
     return (
-      <div className="flex gap-4">
-        {[...Array(4)].map((_, index) => (
-          <div 
-            key={index}
-            className="flex flex-col items-center justify-center gap-2 bg-card p-4 rounded-sm animate-pulse"
-          >
-            <div className="w-[30px] h-[30px] bg-gray-300 rounded" />
-            <div className="w-16 h-4 bg-gray-300 rounded" />
-          </div>
+      <div className="flex gap-4" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-24 w-24 animate-pulse rounded-sm bg-card" />
         ))}
       </div>
-    );
+    )
   }
+  if (isError) return <p className="text-sm text-red-400">Erro ao carregar categorias.</p>
 
-  if (error) {
-    return (
-      <div className="text-red-500 text-sm">
-        Erro ao carregar categorias
-      </div>
-    );
-  }
+  const opcao = (id: number | null, nome: string, icone: React.ReactNode) => (
+    <button
+      key={id ?? 'todos'}
+      type="button"
+      aria-pressed={selecionada === id}
+      onClick={() => onSelecionar(id)}
+      className={cn(
+        'flex min-w-24 flex-col items-center justify-center gap-2 rounded-sm p-4 text-sm font-semibold transition-colors',
+        selecionada === id ? 'bg-red-700/40' : 'bg-card hover:bg-red-700/20',
+      )}
+    >
+      <span className="relative flex size-8 items-center justify-center overflow-hidden rounded-full">
+        {icone}
+      </span>
+      {nome}
+    </button>
+  )
 
   return (
-    <div className="flex gap-4 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-     
-      {mostrarVerTodos && (
-        <div
-          onClick={onVerTodos}
-          className={`
-            flex flex-col items-center justify-center gap-2 bg-card p-4 rounded-sm cursor-pointer transition-colors min-w-[80px]
-            ${categoriaSelecionada === null 
-              ? 'bg-red-700/30' 
-              : 'hover:bg-red-700/20'
-            }
-          `}
-        >
-          <div className="w-[30px] h-[30px] flex items-center justify-center bg-gray-200 rounded-full">
-            <span className="text-sm">🍽️</span>
-          </div>
-          <span className="text-sm font-semibold text-center">
-            Todos
-          </span>
-        </div>
+    <div role="group" aria-label="Categorias" className="flex gap-4 overflow-x-auto p-1">
+      {opcao(null, 'Todos', <span aria-hidden>🍽️</span>)}
+      {categorias.map((categoria) =>
+        opcao(
+          categoria.id,
+          categoria.nome,
+          <Imagem src={categoria.imageUrl} alt="" sizes="32px" className="object-contain" />,
+        ),
       )}
-
-      {/* Lista de categorias */}
-      {categorias?.map((categoria) => (
-        <div
-          key={categoria.id}
-          onClick={() => onCategoriaSelect?.(categoria)}
-          className={`
-            flex flex-col items-center justify-center gap-2 bg-card p-4 rounded-sm cursor-pointer transition-colors min-w-[80px]
-            ${categoriaSelecionada === categoria.id 
-              ? 'bg-red-700/30' 
-              : 'hover:bg-red-700/20'
-            }
-          `}
-        >
-          <Image
-            width={30}
-            height={30}
-            src={categoria.imageUrl}
-            alt={categoria.nome}
-            className="object-contain"
-          />
-          <span className="text-sm font-semibold text-center">
-            {categoria.nome}
-          </span>
-        </div>
-      ))}
     </div>
-  );
-};
+  )
+}

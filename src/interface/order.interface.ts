@@ -1,91 +1,45 @@
+import type { Produto } from './produto.interface'
 
-
-export enum StatusPedido {
-  PENDENTE = 'PENDENTE',
-  EM_PREPARO = 'EM_PREPARO',
-  PRONTO = 'PRONTO',
-  ENTREGUE = 'ENTREGUE',
-  CANCELADO = 'CANCELADO'
-}
+export type StatusPedido = 'PENDENTE' | 'EM_PREPARO' | 'PRONTO' | 'ENTREGUE' | 'CANCELADO'
 
 export interface ItemPedido {
   id: number
-  pedidoId: number
-  produtoId: number
   quantidade: number
-  precoUnitario: number
-  observacoes?: string
-  produto?: Produto
+  preco: string
+  produto: { id: number; nome: string }
 }
 
 export interface ItemCarrinho {
   id: number
-  produto: Produto
+  produto: Pick<Produto, 'id' | 'nome' | 'preco'>
   quantidade: number
-  preco: number
-  observacoes?: string
-}
-export interface Produto {
-  id: number
-  nome: string
-  descricao?: string
-  preco: number
-  categoria?: string
-  disponivel: boolean
-}
-
-export interface Mesa {
-  id: number
-  numero: number
-  capacidade: number
-  ocupada: boolean
-}
-
-export interface Cliente {
-  id: number
-  firebaseUid: string
-  nome: string
-  email: string
-  telefone?: string
-  endereco?: string
 }
 
 export interface Pedido {
   id: number
-  clienteId: string
-  mesaId?: number
+  clienteId: number
+  mesaId: number | null
   status: StatusPedido
-  dataHora: string | Date
-  valorTotal: number
-  observacoes?: string
-  cliente?: Cliente
-  mesa?: Mesa
-  itens?: ItemPedido[]
-  createdAt?: string | Date
-  updatedAt?: string | Date
+  dataHora: string
+  preparoEm: string | null
+  prontoEm: string | null
+  entregueEm: string | null
+  canceladoEm: string | null
+  total: string
+  observacoes: string | null
+  cliente: { id: number; nome: string; telefone: string | null }
+  mesa: { id: number; numero: number } | null
+  itens: ItemPedido[]
 }
 
+/** O total não é enviado: é calculado pelo servidor com os preços actuais. */
 export interface CreatePedidoDto {
-  total:number
   mesaId?: number
   observacoes?: string
-  itens: {
-    produtoId: number
-    quantidade: number
-    precoUnitario?: number
-    observacoes?: string
-  }[]
+  itens: { produtoId: number; quantidade: number }[]
 }
 
-export interface UpdatePedidoDto {
-  status?: StatusPedido
-  observacoes?: string
-}
-
-export interface PedidoFilters {
-  status?: StatusPedido
-  clienteId?: string
-  mesaId?: number
-  dataInicio?: string | Date
-  dataFim?: string | Date
+export interface PedidoEvento {
+  type: 'PEDIDO_CREATED' | 'PEDIDO_STATUS_CHANGED'
+  data: Pedido
 }

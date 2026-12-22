@@ -1,51 +1,42 @@
-import { forwardRef, useEffect, useRef } from "react";
-import IMask from "imask";
-import {Input} from "./ui"
-const TimeInput = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>((props, ref) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+import { useEffect, useRef } from 'react'
+import IMask, { type InputMask } from 'imask'
+import { Input } from './ui'
+
+interface TimeInputProps
+  extends Omit<React.ComponentProps<'input'>, 'value' | 'onChange' | 'ref'> {
+  value: string
+  onChange: (hora: string) => void
+}
+
+/** Campo de hora com máscara HH:MM, de 00:00 a 23:59. */
+export function TimeInput({ value, onChange, ...props }: TimeInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const maskRef = useRef<InputMask | null>(null)
+  const onChangeRef = useRef(onChange)
 
   useEffect(() => {
-    if (inputRef.current) {
-      const mask = IMask(inputRef.current, {
-        mask: "HH:MM",
-        blocks: {
-          HH: {
-            mask: IMask.MaskedRange,
-            from: 0,
-            to: 23,
-            placeholderChar: "_",
-          },
-          MM: {
-            mask: IMask.MaskedRange,
-            from: 0,
-            to: 59,
-            placeholderChar: "_",
-          },
-        },
-      });
+    onChangeRef.current = onChange
+  }, [onChange])
 
-      return () => mask.destroy();
-    }
-  }, []);
+  useEffect(() => {
+    if (!inputRef.current) return
+    const mask = IMask(inputRef.current, {
+      mask: 'HH:MM',
+      blocks: {
+        HH: { mask: IMask.MaskedRange, from: 0, to: 23 },
+        MM: { mask: IMask.MaskedRange, from: 0, to: 59 },
+      },
+    })
+    mask.on('accept', () => onChangeRef.current(mask.value))
+    maskRef.current = mask
+    return () => mask.destroy()
+  }, [])
+
+  useEffect(() => {
+    if (maskRef.current && maskRef.current.value !== value) maskRef.current.value = value
+  }, [value])
 
   return (
-    <Input
-      ref={(el) => {
-        inputRef.current = el;
-        if (typeof ref === "function") {
-          ref(el);
-        } else if (ref) {
-          (ref as React.MutableRefObject<HTMLInputElement | null>).current = el;
-        }
-      }}
-      {...props}
-      type="text"
-      placeholder="__:__"
-      className={props.className}
-    />
-  );
-});
-
-TimeInput.displayName = "TimeInput";
-
-export { TimeInput };
+    <Input {...props} ref={inputRef} defaultValue={value} inputMode="numeric" placeholder="hh:mm" />
+  )
+}
