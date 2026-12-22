@@ -66,6 +66,10 @@ Regras, verificadas pelo ESLint:
 
 O navegador chama sempre `/api/...`, que o Next.js encaminha para o backend. A sessão fica num cookie `httpOnly`; o token de acesso, de 15 minutos, fica só em memória e é renovado sozinho.
 
+## Tema
+
+O botão do header muda entre escuro (padrão), claro e o do sistema, com `next-themes`. As cores são variáveis em `src/app/styles/globals.css`: `:root` é o tema escuro e `.light` o claro. Para textos e ícones vermelhos use `text-destaque`, que muda com o tema.
+
 ## Tempo real e notificações
 
 `src/app/_hooks/useTempoReal.ts` mantém uma só ligação Socket.IO. Quando chega um pedido ou uma notificação, manda actualizar as listas dessa funcionalidade.

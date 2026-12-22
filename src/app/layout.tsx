@@ -5,6 +5,7 @@ import { Toaster } from '@/shared/components'
 import { ContainerLayout } from '@/app/_components/containerLayout'
 import { QueryProvider } from '@/providers/queryProvider'
 import { StoreProvider } from '@/providers/storeProvider'
+import { TemaProvider } from '@/providers/temaProvider'
 
 export const metadata: Metadata = {
   title: { default: 'Menu | Chef Burger', template: '%s | Chef Burger' },
@@ -19,14 +20,16 @@ const roboto = Roboto({
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt" className={roboto.variable}>
+    <html lang="pt" className={roboto.variable} suppressHydrationWarning>
       <body>
-        <QueryProvider>
-          <StoreProvider>
-            <ContainerLayout>{children}</ContainerLayout>
-            <Toaster position="top-center" />
-          </StoreProvider>
-        </QueryProvider>
+        <TemaProvider>
+          <QueryProvider>
+            <StoreProvider>
+              <ContainerLayout>{children}</ContainerLayout>
+              <Toaster position="top-center" />
+            </StoreProvider>
+          </QueryProvider>
+        </TemaProvider>
       </body>
     </html>
   )

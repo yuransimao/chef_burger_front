@@ -15,7 +15,7 @@ interface CardReservaProps {
 export function CardReserva({ reserva, aCancelar, onCancelar }: CardReservaProps) {
   const { cliente, mesa } = reserva
   return (
-    <Card className="gap-3 p-5 text-sm [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-red-400">
+    <Card className="gap-3 p-5 text-sm [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-destaque">
       <div className="flex items-center justify-between gap-2">
         <span className="text-base font-semibold">Mesa {mesa.numero}</span>
         <Etiqueta {...ESTADO_RESERVA[reserva.status]} />

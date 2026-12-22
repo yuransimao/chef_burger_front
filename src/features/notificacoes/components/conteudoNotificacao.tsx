@@ -17,7 +17,7 @@ export function ConteudoNotificacao({ notificacao }: { notificacao: Notificacao 
 
   return (
     <span className="flex w-full items-start gap-3 text-left">
-      <Icone className="mt-0.5 size-4 shrink-0 text-red-400" aria-hidden />
+      <Icone className="mt-0.5 size-4 shrink-0 text-destaque" aria-hidden />
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className={cn('block text-sm', !lidaEm && 'font-semibold')}>{titulo}</span>
         <span className="block text-xs break-words text-muted-foreground">{texto}</span>

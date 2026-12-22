@@ -7,7 +7,7 @@ import { Badge, Button } from './ui'
 export function ACarregar({ texto = 'A carregar...' }: { texto?: string }) {
   return (
     <div role="status" className="flex h-64 items-center justify-center">
-      <div className="size-8 animate-spin rounded-full border-b-2 border-red-400" />
+      <div className="size-8 animate-spin rounded-full border-b-2 border-destaque" />
       <span className="sr-only">{texto}</span>
     </div>
   )

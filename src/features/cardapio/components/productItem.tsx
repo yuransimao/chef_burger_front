@@ -53,7 +53,7 @@ export function ProductItem({ produto }: { produto: Produto }) {
               <SquarePlus size={18} />
             </button>
           ) : (
-            <span className="text-xs text-red-400">Indisponível</span>
+            <span className="text-xs text-destaque">Indisponível</span>
           )}
         </div>
       </div>

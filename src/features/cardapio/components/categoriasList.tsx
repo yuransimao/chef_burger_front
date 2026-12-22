@@ -21,7 +21,7 @@ export function CategoriasList({ selecionada, onSelecionar }: CategoriasListProp
       </div>
     )
   }
-  if (isError) return <p className="text-sm text-red-400">Erro ao carregar categorias.</p>
+  if (isError) return <p className="text-sm text-destaque">Erro ao carregar categorias.</p>
 
   const opcao = (id: number | null, nome: string, icone: React.ReactNode) => (
     <button
@@ -31,7 +31,7 @@ export function CategoriasList({ selecionada, onSelecionar }: CategoriasListProp
       onClick={() => onSelecionar(id)}
       className={cn(
         'flex min-w-24 flex-col items-center justify-center gap-2 rounded-sm p-4 text-sm font-semibold transition-colors',
-        selecionada === id ? 'bg-red-700/40' : 'bg-card hover:bg-red-700/20',
+        selecionada === id ? 'bg-red-700/20 dark:bg-red-700/40' : 'bg-card hover:bg-red-700/10 dark:hover:bg-red-700/20',
       )}
     >
       <span className="relative flex size-8 items-center justify-center overflow-hidden rounded-full">

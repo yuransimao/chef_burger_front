@@ -49,7 +49,7 @@ export function FormLogin({ destino }: { destino: string }) {
           icon={<Lock />}
         />
         {errors.root && (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-destaque">
             {errors.root.message}
           </p>
         )}

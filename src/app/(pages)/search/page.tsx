@@ -11,7 +11,7 @@ export default async function Search({ searchParams }: PageProps<'/search'>) {
     <div className="space-y-4">
       <h1 className="text-sm font-medium">
         {search ? 'Pesquisou por: ' : 'Escreva algo para pesquisar no cardápio.'}
-        <span className="font-bold text-red-400">{search}</span>
+        <span className="font-bold text-destaque">{search}</span>
       </h1>
       {search && <ProdutosList key={search} filters={{ search }} />}
     </div>

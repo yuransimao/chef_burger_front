@@ -31,7 +31,7 @@ export function BtnSignIn() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Conta de ${cliente.nome}`}
-        className="flex items-center gap-2 rounded-sm bg-card p-2 transition hover:brightness-125"
+        className="flex items-center gap-2 rounded-sm bg-card p-2 transition hover:bg-accent"
       >
         <Avatar className="size-7">
           <AvatarFallback className="bg-red-700 text-xs text-white">
