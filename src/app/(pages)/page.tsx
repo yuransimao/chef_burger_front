@@ -1,4 +1,4 @@
-import { HomeContent } from '@/components/homeContent'
+import { HomeContent } from '@/features/cardapio'
 
 export default function Home() {
   return <HomeContent />

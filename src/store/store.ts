@@ -1,12 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import {
-  FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE, persistReducer,
+  FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE, createMigrate, persistReducer,
 } from 'redux-persist'
 import createWebStorage from 'redux-persist/lib/storage/createWebStorage'
-import authReducer from './auth'
-import carrinhoReducer from './carrinho'
-import favoritosReducer from './favoritos'
-import modalReducer from './modalSlice'
+import authReducer from '@/features/auth/store/authSlice'
+import carrinhoReducer from '@/features/carrinho/store/carrinhoSlice'
+import favoritosReducer, { converterFavoritosAntigos } from '@/features/cardapio/store/favoritosSlice'
+import modalReducer from '@/shared/store/modalSlice'
 
 // No servidor não há localStorage.
 const storage =
@@ -18,8 +18,16 @@ const storage =
       }
     : createWebStorage('local')
 
+const migrate = createMigrate({
+  1: (estado) =>
+    estado && {
+      ...estado,
+      favoritos: converterFavoritosAntigos((estado as { favoritos?: object }).favoritos),
+    },
+})
+
 const reducer = persistReducer(
-  { key: 'root', storage, whitelist: ['carrinho', 'favoritos'] },
+  { key: 'root', version: 1, storage, migrate, whitelist: ['carrinho', 'favoritos'] },
   combineReducers({
     auth: authReducer,
     carrinho: carrinhoReducer,

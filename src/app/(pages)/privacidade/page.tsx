@@ -7,12 +7,12 @@ const SECCOES = [
   {
     titulo: 'Que dados guardamos',
     texto:
-      'Nome, email, telefone, endereço, reservas e pedidos. A palavra-passe é guardada apenas em forma cifrada irreversível: ninguém no restaurante a consegue ler.',
+      'Nome, email, telefone, endereço, reservas, pedidos, produtos favoritos e notificações. A palavra-passe é guardada apenas em forma cifrada irreversível: ninguém no restaurante a consegue ler.',
   },
   {
     titulo: 'Para que servem',
     texto:
-      'Para preparar os seus pedidos, guardar a sua mesa e contactá-lo se houver algum problema. Os relatórios de vendas não incluem nomes nem contactos.',
+      'Para preparar os seus pedidos, guardar a sua mesa e contactá-lo se houver algum problema. Com os favoritos, dizemos-lhe o que há em cada dia. Os relatórios de vendas não incluem nomes nem contactos.',
   },
   {
     titulo: 'Quem os vê',
@@ -22,7 +22,7 @@ const SECCOES = [
   {
     titulo: 'Cookies',
     texto:
-      'Usamos um único cookie, necessário para manter a sua sessão aberta durante 30 dias. O carrinho e os favoritos ficam guardados no seu navegador.',
+      'Usamos um único cookie, necessário para manter a sua sessão aberta durante 30 dias. O carrinho e uma cópia dos favoritos ficam guardados no seu navegador.',
   },
 ]
 

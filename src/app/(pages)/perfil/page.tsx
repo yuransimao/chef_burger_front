@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { RequerLogin } from '@/components'
-import { Perfil } from './_components/perfil'
+import { RequerLogin } from '@/features/auth'
+import { Perfil } from '@/features/perfil'
 
 export const metadata: Metadata = { title: 'Perfil' }
 

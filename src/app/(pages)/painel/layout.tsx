@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { RequerLogin } from '@/components'
-import { NavPainel } from './_components/navPainel'
+import { RequerLogin } from '@/features/auth'
+import { NavPainel } from '@/features/navegacao'
 
 export const metadata: Metadata = { title: 'Painel' }
 

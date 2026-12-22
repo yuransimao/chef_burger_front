@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
-import { ContainerLayout } from '@/components/layout/containerLayout'
-import { Toaster } from '@/components/ui'
-import { QueryProvider } from '@/provider/QueryProvider'
-import { StoreProvider } from '@/store/storeProvider'
 import './styles/globals.css'
+import { Toaster } from '@/shared/components'
+import { ContainerLayout } from '@/app/_components/containerLayout'
+import { QueryProvider } from '@/providers/queryProvider'
+import { StoreProvider } from '@/providers/storeProvider'
 
 export const metadata: Metadata = {
   title: { default: 'Menu | Chef Burger', template: '%s | Chef Burger' },

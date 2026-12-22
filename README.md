@@ -35,16 +35,42 @@ O valor é lido durante o `build`: depois de o mudar é preciso voltar a publica
 
 ## Como está organizado
 
-- `src/app/(pages)` — páginas. O painel está em `painel/`.
-- `src/components` — componentes partilhados. `ui/` são os do shadcn/ui.
-- `src/services` — chamadas à API, uma por recurso.
-- `src/hooks` — dados do servidor (TanStack Query), sessão e tempo real.
-- `src/store` — carrinho, utilizador e janelas abertas (Redux).
-- `src/helps` — formatação, datas e regras de validação.
+O código segue uma arquitectura conduzida por funcionalidades: tudo o que serve uma funcionalidade está na mesma pasta.
+
+| Pasta | O que tem |
+| --- | --- |
+| `src/app` | Rotas do Next.js. As páginas são curtas: só escolhem o que mostrar e quem pode ver. |
+| `src/features` | Uma pasta por funcionalidade. |
+| `src/shared` | O que não pertence a nenhuma: componentes base (`components/ui` são os do shadcn/ui), cliente da API, formatação e validação. |
+| `src/store` | Junta os estados das funcionalidades numa só store do Redux. |
+| `src/providers` | Contextos globais (Redux e TanStack Query). |
+
+As funcionalidades são `auth`, `perfil`, `cardapio` (produtos, categorias e favoritos), `carrinho`, `mesas`, `reservas`, `pedidos`, `notificacoes`, `equipa`, `relatorios` e `navegacao`. Cada uma tem só as subpastas de que precisa:
+
+```
+features/pedidos/
+  components/   ecrãs e peças
+  hooks/        dados do servidor
+  services/     chamadas à API
+  types/        tipos
+  utils/        regras e filtros
+  index.ts      o que as outras funcionalidades podem usar
+```
+
+Regras, verificadas pelo ESLint:
+
+- `app` usa `features`, e `features` usa `shared`. Nunca ao contrário.
+- Uma funcionalidade só usa outra através do `index.ts` dela, sem dependências circulares.
 
 ## Sessão
 
 O navegador chama sempre `/api/...`, que o Next.js encaminha para o backend. A sessão fica num cookie `httpOnly`; o token de acesso, de 15 minutos, fica só em memória e é renovado sozinho.
+
+## Tempo real e notificações
+
+`src/app/_hooks/useTempoReal.ts` mantém uma só ligação Socket.IO. Quando chega um pedido ou uma notificação, manda actualizar as listas dessa funcionalidade.
+
+Os favoritos ficam na conta, com uma cópia no navegador. As mudanças feitas sem ligação ficam pendentes e seguem quando ela voltar.
 
 ## Papéis
 
