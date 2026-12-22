@@ -1,41 +1,42 @@
-"use client";
-import React  from 'react'
+'use client'
+
 import { usePathname } from 'next/navigation'
+import { useSessao, useTempoReal } from '@/hooks'
+import { cn } from '@/lib/utils'
+import { AlertUserDesative } from '../alertUserDesative'
+import { CarrinhoGaveta, CarrinhoLateral } from '../carrinho'
+import { DialogPedido } from '../dialogPedido'
+import { DialogReserva } from '../dialogReserva'
 import { Header } from '../header'
 import { Sidebar } from '../sidebar/sidebar'
-import { InfoProduct } from '../infoProduct';
 
+export function ContainerLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  useSessao()
+  useTempoReal()
 
-interface ContainerLayoutProps {
-    children: React.ReactNode
-}
+  if (pathname === '/login' || pathname === '/signup') return <main>{children}</main>
 
+  const comCarrinho = pathname === '/' || pathname === '/search'
 
-function ContainerLayout({children}: ContainerLayoutProps) {
-
-  const pathName = usePathname();
-  const showHeaderSignin =  !['/login', '/signup'].includes(pathName);
-  const showInfoProduct =['/','/search','pedidos'].includes(pathName)
-  const widthLogin = showHeaderSignin == false ? "w-full" : "w-full lg:w-[calc(100%-14rem)] "
-
-  
-  
-    
   return (
-    <div>
-       {showHeaderSignin && (
-        <>
-        <Header/>
-       <Sidebar/>
-        </>
-       )}
-        <div className={`${showInfoProduct ? "lg:w-[calc(100%-20%-16rem)] w-full" : widthLogin}  relative    ${showHeaderSignin && 'lg:left-56 pt-24 lg:pb-24 pb-32 px-8'}`} >
-          {children}
-        </div>
-        <div className="relative ">{showInfoProduct && <InfoProduct/>}</div>
+    <>
+      <Header />
+      <Sidebar />
+      <main
+        className={cn(
+          'px-4 pt-24 pb-28 md:px-8 lg:ml-56 lg:pb-12',
+          comCarrinho && 'lg:mr-[calc(20%+1.5rem)]',
+        )}
+      >
+        {children}
+      </main>
+      {comCarrinho && <CarrinhoLateral />}
 
-    </div>
+      <AlertUserDesative />
+      <CarrinhoGaveta />
+      <DialogPedido />
+      <DialogReserva />
+    </>
   )
 }
-
-export  {ContainerLayout}

@@ -1,0 +1,51 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+export const metadata: Metadata = { title: 'Privacidade' }
+
+const SECCOES = [
+  {
+    titulo: 'Que dados guardamos',
+    texto:
+      'Nome, email, telefone, endereço, reservas e pedidos. A palavra-passe é guardada apenas em forma cifrada irreversível: ninguém no restaurante a consegue ler.',
+  },
+  {
+    titulo: 'Para que servem',
+    texto:
+      'Para preparar os seus pedidos, guardar a sua mesa e contactá-lo se houver algum problema. Os relatórios de vendas não incluem nomes nem contactos.',
+  },
+  {
+    titulo: 'Quem os vê',
+    texto:
+      'Só a equipa do restaurante. O nome e o telefone aparecem nos pedidos e nas reservas. Não vendemos nem partilhamos os seus dados.',
+  },
+  {
+    titulo: 'Cookies',
+    texto:
+      'Usamos um único cookie, necessário para manter a sua sessão aberta durante 30 dias. O carrinho fica guardado no seu navegador.',
+  },
+]
+
+export default function Privacidade() {
+  return (
+    <article className="mx-auto max-w-2xl space-y-6">
+      <h1 className="text-2xl font-bold">Política de privacidade</h1>
+      {SECCOES.map(({ titulo, texto }) => (
+        <section key={titulo} className="space-y-2">
+          <h2 className="font-semibold">{titulo}</h2>
+          <p className="text-sm text-muted-foreground">{texto}</p>
+        </section>
+      ))}
+      <section className="space-y-2">
+        <h2 className="font-semibold">Os seus direitos</h2>
+        <p className="text-sm text-muted-foreground">
+          Pode ver, corrigir e eliminar os seus dados em qualquer altura no{' '}
+          <Link href="/perfil" className="underline">
+            seu perfil
+          </Link>
+          .
+        </p>
+      </section>
+    </article>
+  )
+}

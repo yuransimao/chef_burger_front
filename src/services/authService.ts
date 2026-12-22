@@ -1,136 +1,44 @@
-import { auth } from '@/lib/firebase';
-import { api } from '@/lib/axios';
-import { 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword,
-  signOut,
-  User,
-  onAuthStateChanged
-} from 'firebase/auth';
+import { api, definirSessao, type Sessao } from '@/lib/axios'
+import type { Cliente } from '@/interface/cliente.interface'
 
-export interface CreateUserData {
-  email: string;
-  password: string;
-  phone: string;
-  endereco: string;
-  nome?: string;
+export interface RegistoDto {
+  nome: string
+  email: string
+  telefone: string
+  endereco: string
+  senha: string
 }
 
-export interface LoginData {
-  email: string;
-  password: string;
+export type LoginDto = Pick<RegistoDto, 'email' | 'senha'>
+export type PerfilDto = Pick<RegistoDto, 'nome' | 'telefone' | 'endereco'>
+
+async function iniciar(pedido: Promise<{ data: Sessao }>) {
+  const { data } = await pedido
+  definirSessao(data)
 }
+
+const terminar = () => definirSessao({ accessToken: null, cliente: null })
 
 export const authService = {
-  // Criar usuário no Firebase e no backend
-  async createUser(data: CreateUserData) {
-    try {
-      // 1. Criar usuário no Firebase
-      const userCredential = await createUserWithEmailAndPassword(
-        auth, 
-        data.email, 
-        data.password
-      );
-      
-      const firebaseUser = userCredential.user;
-      
-      // 2. Obter token do Firebase
-      const token = await firebaseUser.getIdToken();
-      
-      // 3. Criar usuário no backend
-      const backendResponse = await api.post('/clientes', {
-        nome: data.nome || firebaseUser.displayName || 'Usuário',
-        email: data.email,
-        telefone: data.phone,
-        endereco: data.endereco
-      }, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      
-      return {
-        firebaseUser,
-        backendUser: backendResponse.data,
-        token
-      };
-    } catch (error: unknown) {
-      // Se falhar no backend, deletar usuário do Firebase
-      if (auth.currentUser) {
-        await auth.currentUser.delete();
-      }
-      throw error;
-    }
+  registar: (dto: RegistoDto) => iniciar(api.post<Sessao>('/auth/registo', dto)),
+
+  entrar: (dto: LoginDto) => iniciar(api.post<Sessao>('/auth/login', dto)),
+
+  async sair() {
+    await api.post('/auth/sair')
+    terminar()
   },
 
-  // Login
-  async login(data: LoginData) {
-    try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth, 
-        data.email, 
-        data.password
-      );
-      
-      const token = await userCredential.user.getIdToken();
-      
-      // Buscar dados do usuário no backend
-      const backendResponse = await api.get('/clientes/me', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      
-      return {
-        firebaseUser: userCredential.user,
-        backendUser: backendResponse.data,
-        token
-      };
-    } catch (error) {
-      throw error;
-    }
+  async actualizarPerfil(dto: PerfilDto): Promise<Cliente> {
+    const { data } = await api.put<Cliente>('/clientes/me', dto)
+    return data
   },
 
-  // Logout
-  async logout() {
-    return await signOut(auth);
+  mudarSenha: (dto: { senhaActual: string; novaSenha: string }) =>
+    iniciar(api.put<Sessao>('/clientes/me/senha', dto)),
+
+  async eliminarConta(senha: string) {
+    await api.post('/clientes/me/eliminar', { senha })
+    terminar()
   },
-
-  // Obter token atual
-  async getCurrentToken() {
-    if (auth.currentUser) {
-      return await auth.currentUser.getIdToken();
-    }
-    return null;
-  },
-
-  
-  async getUserFromBackend(token?: string) {
-    try {
-      const authToken = token || await this.getCurrentToken();
-      if (!authToken) {
-        throw new Error('Token não encontrado');
-      }
-
-      const response = await api.get('/clientes/me', {
-        headers: {
-          Authorization: `Bearer ${authToken}`
-        }
-      });
-
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  
-  onAuthStateChange(callback: (user: User | null) => void) {
-    return onAuthStateChanged(auth, callback);
-  },
-
-  
-  getCurrentUser() {
-    return auth.currentUser;
-  }
-};
+}

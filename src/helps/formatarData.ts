@@ -1,6 +1,8 @@
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-export const formatarDataHora = (dataHora: string) => {
-    const data = new Date(dataHora);
-    return format(data, "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR });
-};
+import { format } from 'date-fns'
+import { pt } from 'date-fns/locale'
+
+export const formatarDataHora = (dataHora: string) =>
+  format(new Date(dataHora), "d 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: pt })
+
+export const formatarDataCurta = (dataHora: string) =>
+  format(new Date(dataHora), 'dd/MM/yyyy HH:mm')

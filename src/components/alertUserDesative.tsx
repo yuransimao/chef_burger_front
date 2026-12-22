@@ -1,48 +1,24 @@
-import React from 'react'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "./ui"
-import { useRouter } from 'next/navigation';
-import { useAppSelector, useAppDispatch } from "@/hooks"
-import { closeModalAlert } from "@/store/modalSlice"
+'use client'
 
-function AlertUserDesative() {
-  const dispatch= useAppDispatch();
-  const isOpenAlert = useAppSelector(state => state.modal.isOpenAlert)
-  const router = useRouter();
+import { usePathname, useRouter } from 'next/navigation'
+import { useAppDispatch, useAppSelector } from '@/hooks'
+import { fecharModal } from '@/store/modalSlice'
+import { Confirmacao } from './confirmacao'
 
-  const handleRedirectToLogin = () => {
-    dispatch(closeModalAlert())
-    router.push('/login'); 
-  };
+export function AlertUserDesative() {
+  const dispatch = useAppDispatch()
+  const aberto = useAppSelector((state) => state.modal.aberto === 'login')
+  const pathname = usePathname()
+  const router = useRouter()
 
   return (
-    <AlertDialog onOpenChange={(open) => {if (!open)  dispatch(closeModalAlert())}} open={isOpenAlert}>
-      <AlertDialogTrigger></AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Login necessário</AlertDialogTitle>
-          <AlertDialogDescription>
-            Você precisa estar logado para adicionar um produto ao carrinho e fazer reserva. Faça login para continuar com o pedido.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Fechar</AlertDialogCancel>
-          <AlertDialogAction onClick={handleRedirectToLogin}>
-            Ir para login
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
+    <Confirmacao
+      aberta={aberto}
+      titulo="Login necessário"
+      descricao="Entre na sua conta para fazer pedidos e reservar mesas."
+      accao="Ir para o login"
+      onFechar={() => dispatch(fecharModal())}
+      onConfirmar={() => router.push(`/login?voltar=${encodeURIComponent(pathname)}`)}
+    />
+  )
 }
-
-export {AlertUserDesative}

@@ -1,120 +1,58 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import type { StatusReserva } from '@/interface/reserva.interface'
+import { mensagemErro } from '@/lib/axios'
+import { reservaService, type HorarioMesa } from '@/services/reservaService'
+import { useAuth } from './useAuth'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reservaService } from '@/services/reservaService';
-import { CreateReservaDto, UpdateReservaDto } from '@/interface/reserva.interface';
-import { toast } from 'sonner'; 
-import axios from 'axios';
+const RESERVA_KEYS = {
+  all: ['reservas'] as const,
+  minhas: ['reservas', 'minhas'] as const,
+  byStatus: (status: StatusReserva) => ['reservas', 'estado', status] as const,
+  disponibilidade: (horario: HorarioMesa | null) =>
+    ['reservas', 'disponibilidade', horario] as const,
+}
 
-export const useMinhasReservas = () => {
+export function useMinhasReservas() {
+  const { cliente } = useAuth()
   return useQuery({
-    queryKey: ['minhas-reservas'],
+    queryKey: RESERVA_KEYS.minhas,
     queryFn: reservaService.getMinhasReservas,
-    staleTime: 1000 * 60 * 5, // 5 minutos
-  });
-};
+    enabled: !!cliente,
+  })
+}
 
-export const useVerificarDisponibilidade = (
-  mesaId: string,
-  dataHora: string,
-  duracao: number,
-  enabled: boolean = false
-) => {
-  return useQuery({
-    queryKey: ['disponibilidade', mesaId, dataHora, duracao],
-    queryFn: () => reservaService.verificarDisponibilidade(mesaId, dataHora, duracao),
-    enabled: enabled && !!mesaId && !!dataHora && !!duracao,
-    staleTime: 1000 * 30, // 30 segundos
-  });
-};
+export const useReservasByStatus = (status: StatusReserva) =>
+  useQuery({
+    queryKey: RESERVA_KEYS.byStatus(status),
+    queryFn: () => reservaService.listar(status),
+    refetchInterval: 60_000,
+  })
 
+export const useDisponibilidade = (horario: HorarioMesa | null) =>
+  useQuery({
+    queryKey: RESERVA_KEYS.disponibilidade(horario),
+    queryFn: () => reservaService.verificarDisponibilidade(horario!),
+    enabled: !!horario,
+    staleTime: 10_000,
+  })
 
-export const useCriarReserva = () => {
-  const queryClient = useQueryClient();
-  
-
+export function useCriarReserva() {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateReservaDto) => reservaService.criarReserva(data),
-    onSuccess: () => {
-     
-      queryClient.invalidateQueries({ queryKey: ['minhas-reservas'] });
-      
-     
-      queryClient.invalidateQueries({ queryKey: ['mesas-disponiveis'] });
-      
-      toast("Reserva criada com sucesso", {
-            description: "Sua reserva foi agendada",
-                action: {
-                  label: "Ver",
-                  onClick: () => console.log("reservas"),
-                },
-        })
-    },
-     onError: (error: unknown) => {
-  let errorMessage = 'Erro ao criar reservas';
+    mutationFn: reservaService.criarReserva,
+    onSuccess: (reserva) => toast.success(`Mesa ${reserva.mesa.numero} reservada`),
+    onError: (erro) => toast.error(mensagemErro(erro, 'Não foi possível criar a reserva')),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: RESERVA_KEYS.all }),
+  })
+}
 
-  if (axios.isAxiosError(error) && error.response?.data?.message) {
-    errorMessage = error.response.data.message;
-  }
-   toast.error(errorMessage);
-  }});
-};
-
-
-export const useAtualizarReserva = () => {
-  const queryClient = useQueryClient();
-
+export function useCancelarReserva() {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdateReservaDto }) =>
-      reservaService.atualizarReserva(id, data),
-    onSuccess: (data) => {
-     
-      queryClient.invalidateQueries({ queryKey: ['minhas-reservas'] });
-      
-      
-      queryClient.setQueryData(['reserva', data.id], data);
-      
-      toast.success('Reserva atualizada com sucesso!');
-    },
-     onError: (error: unknown) => {
-      let errorMessage = 'Erro ao alualizar resrva';
-    
-      if (axios.isAxiosError(error) && error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-     toast.error(errorMessage);
-  }});
-};
-
-// Hook para cancelar reserva
-export const useCancelarReserva = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: number) => reservaService.cancelarReserva(id),
-    onSuccess: (data) => {
-     
-      queryClient.invalidateQueries({ queryKey: ['minhas-reservas'] });
-      
-     
-      queryClient.setQueryData(['reserva', data.id], data);
-      
-      toast.success('Reserva cancelada com sucesso!');
-    },
-     onError: (error: unknown) => {
-      let errorMessage = 'Erro ao cancelar reserva';
-    
-      if (axios.isAxiosError(error) && error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-       toast.error(errorMessage);
-  }});
-};
-
-
-export const useReserva = (id: number) => {
-  return useQuery({
-    queryKey: ['reserva', id],
-    queryFn: () => reservaService.getReservaPorId(id),
-    enabled: !!id,
-  });
-};
+    mutationFn: reservaService.cancelarReserva,
+    onSuccess: () => toast.success('Reserva cancelada'),
+    onError: (erro) => toast.error(mensagemErro(erro, 'Não foi possível cancelar a reserva')),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: RESERVA_KEYS.all }),
+  })
+}

@@ -1,68 +1,56 @@
-"use client"
-import React from 'react';
-import { useMinhasReservas} from '@/hooks/useReserva';
-import { Calendar,  AlertCircle } from 'lucide-react';
-import { CardReserva } from './cardReserva';
-import { useAuth } from '@/hooks/useAuth'
+'use client'
 
+import { useState } from 'react'
+import { Calendar } from 'lucide-react'
+import { ACarregar, Aviso, BotaoPrincipal, Confirmacao, ErroAoCarregar } from '@/components'
+import { CardReserva } from '@/components/cardReserva'
+import { formatarDataHora } from '@/helps/formatarData'
+import { useAbrirModal, useCancelarReserva, useMinhasReservas } from '@/hooks'
+import type { Reserva } from '@/interface/reserva.interface'
 
+export function MinhasReservas() {
+  const { data: reservas, isPending, error, refetch } = useMinhasReservas()
+  const cancelar = useCancelarReserva()
+  const abrirModal = useAbrirModal()
+  const [aCancelar, setACancelar] = useState<Reserva | null>(null)
 
-function MinhasReservas() {
-  const { data: reservas, isLoading, error } = useMinhasReservas();
-  const { token, loading } = useAuth()
-  
- if (loading || !token) {
-    return <p className="text-center mt-10">Carregando...</p>
-  }
-
- 
-
-  if (isLoading) {
-    return  (
-        <div className="w-full">
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-400"></div>
-          </div>
-        </div>
-      );
-  }
-
-  if (error) {
-    return (
-      <div className="flex h-[calc(100svh-20rem)] items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <p className="text-red-600">Erro ao carregar reservas</p>
-          <p className="text-gray-500 text-sm mt-2">Tente novamente mais tarde</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!reservas || reservas.length === 0) {
-    return (
-      <div className="flex h-[calc(100svh-20rem)] items-center justify-center">
-        <div className="text-center">
-          <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <h4 className="text-xl font-semibold text-gray-700 mb-2">Nenhuma reserva encontrada</h4>
-          <p className="text-gray-500">Você ainda não possui reservas</p>
-        </div>
-      </div>
-    );
-  }
+  if (isPending) return <ACarregar />
+  if (error) return <ErroAoCarregar erro={error} repetir={refetch} />
 
   return (
-    <div className="container mx-auto px-4 py-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">Minhas Reservas</h1>
-        <p className="text-gray-300">Gerencie suas reservas de mesa</p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">As minhas reservas</h1>
+        <BotaoPrincipal onClick={() => abrirModal('reserva')}>Fazer reserva</BotaoPrincipal>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {reservas.map((reserva, index) => <CardReserva reserva={reserva} key={index}/>) }
-      </div>
+      {reservas.length === 0 ? (
+        <Aviso icon={Calendar} titulo="Ainda não tem reservas" />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {reservas.map((reserva) => (
+            <CardReserva
+              key={reserva.id}
+              reserva={reserva}
+              aCancelar={cancelar.isPending && cancelar.variables === reserva.id}
+              onCancelar={() => setACancelar(reserva)}
+            />
+          ))}
+        </div>
+      )}
+
+      <Confirmacao
+        aberta={!!aCancelar}
+        titulo="Cancelar a reserva?"
+        descricao={
+          aCancelar
+            ? `Mesa ${aCancelar.mesa.numero}, ${formatarDataHora(aCancelar.dataHora)}. A mesa fica livre para outra pessoa.`
+            : ''
+        }
+        accao="Cancelar reserva"
+        onFechar={() => setACancelar(null)}
+        onConfirmar={() => aCancelar && cancelar.mutate(aCancelar.id)}
+      />
     </div>
-  );
+  )
 }
-
-export {MinhasReservas};

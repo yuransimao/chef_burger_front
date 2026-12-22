@@ -1,119 +1,64 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { pedidoService } from '@/services/orderService';
-import { StatusPedido, Pedido } from '@/interface/order.interface';
-import axios from 'axios';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { ESTADO_PEDIDO } from '@/helps/estados'
+import type { StatusPedido } from '@/interface/order.interface'
+import { mensagemErro } from '@/lib/axios'
+import { pedidoService } from '@/services/orderService'
+import { useAuth } from './useAuth'
 
 export const PEDIDO_KEYS = {
   all: ['pedidos'] as const,
-  lists: () => [...PEDIDO_KEYS.all, 'list'] as const,
-  list: (filters: Record<string, unknown>) => [...PEDIDO_KEYS.lists(), { filters }] as const,
-  details: () => [...PEDIDO_KEYS.all, 'detail'] as const,
-  detail: (id: number) => [...PEDIDO_KEYS.details(), id] as const,
-  meusPedidos: () => [...PEDIDO_KEYS.all, 'meus-pedidos'] as const,
-  byStatus: (status?: StatusPedido) => [...PEDIDO_KEYS.all, 'status', status] as const,
-};
-export function useCreatePedido() {
-  const queryClient = useQueryClient();
-  
+  meusPedidos: ['pedidos', 'meus'] as const,
+  byStatus: (status: StatusPedido) => ['pedidos', 'estado', status] as const,
+}
 
+function useMutacaoPedido<T, R>(
+  mutationFn: (dados: T) => Promise<R>,
+  sucesso: (resultado: R) => string,
+  falha: string,
+) {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: pedidoService.createPedido,
-    onSuccess: (data) => {
-     
-      queryClient.invalidateQueries({ queryKey: PEDIDO_KEYS.all });
-      
-      // Adicionar o novo pedido às listas em cache
-      queryClient.setQueryData<Pedido[]>(PEDIDO_KEYS.meusPedidos(), (old) => {
-        return old ? [data, ...old] : [data];
-      });
-
-      // Adicionar aos pedidos por status
-      queryClient.setQueryData<Pedido[]>(PEDIDO_KEYS.byStatus(data.status), (old) => {
-        return old ? [data, ...old] : [data];
-      });
-
-      toast("Pedido criado com sucesso", {
-            description: "Seu pedido foi criada ",
-                action: {
-                  label: "Ver",
-                  onClick: () => console.log("ver"),
-                },
-        })
-    },
-    onError: (error: unknown) => {
-  let errorMessage = 'Erro ao criar pedido';
-
-  if (axios.isAxiosError(error) && error.response?.data?.message) {
-    errorMessage = error.response.data.message;
-  }
-
-  toast.error(errorMessage);
+    mutationFn,
+    onSuccess: (resultado) => toast.success(sucesso(resultado)),
+    onError: (erro) => toast.error(mensagemErro(erro, falha)),
+    // Também depois de um erro: a lista no ecrã pode estar desactualizada.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: PEDIDO_KEYS.all }),
+  })
 }
-  });
-}
+
+export const useCreatePedido = () =>
+  useMutacaoPedido(
+    pedidoService.createPedido,
+    (pedido) => `Pedido #${pedido.id} enviado para a cozinha`,
+    'Não foi possível enviar o pedido',
+  )
+
+export const useCancelarPedido = () =>
+  useMutacaoPedido(
+    pedidoService.cancelar,
+    (pedido) => `Pedido #${pedido.id} cancelado`,
+    'Não foi possível cancelar o pedido',
+  )
+
+export const useUpdateStatusPedido = () =>
+  useMutacaoPedido(
+    pedidoService.updateStatusPedido,
+    (pedido) => `Pedido #${pedido.id}: ${ESTADO_PEDIDO[pedido.status].texto}`,
+    'Não foi possível mudar o estado do pedido',
+  )
 
 export function useMeusPedidos() {
+  const { cliente } = useAuth()
   return useQuery({
-    queryKey: PEDIDO_KEYS.meusPedidos(),
+    queryKey: PEDIDO_KEYS.meusPedidos,
     queryFn: pedidoService.getMeusPedidos,
-    staleTime: 30000, // 30 segundos
-  });
+    enabled: !!cliente,
+  })
 }
 
-export function usePedidosByStatus(status?: StatusPedido) {
-  return useQuery({
+export const usePedidosByStatus = (status: StatusPedido) =>
+  useQuery({
     queryKey: PEDIDO_KEYS.byStatus(status),
     queryFn: () => pedidoService.getPedidosByStatus(status),
-    staleTime: 10000, // 10 segundos
-  });
-}
-
-export function useUpdateStatusPedido() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, status }: { id: number; status: StatusPedido }) =>
-      pedidoService.updateStatusPedido(id, status),
-    onSuccess: (updatedPedido) => {
-      // Atualizar o pedido específico
-      queryClient.setQueryData(
-        PEDIDO_KEYS.detail(updatedPedido.id),
-        updatedPedido
-      );
-
-      // Atualizar todas as listas que podem conter este pedido
-      queryClient.setQueriesData<Pedido[]>(
-        { queryKey: PEDIDO_KEYS.lists() },
-        (old) => {
-          if (!old) return old;
-          return old.map((pedido) =>
-            pedido.id === updatedPedido.id ? updatedPedido : pedido
-          );
-        }
-      );
-
-      
-      queryClient.invalidateQueries({ queryKey: PEDIDO_KEYS.all });
-
-      toast.success('Status do pedido atualizado!');
-    },
-   onError: (error: unknown) => {
-  let errorMessage = 'Erro ao criar pedido';
-
-  if (axios.isAxiosError(error) && error.response?.data?.message) {
-    errorMessage = error.response.data.message;
-  }
-
-  toast.error(errorMessage);
-}
-  });
-}
-
-export function usePedidoById(id: number) {
-  return useQuery({
-    queryKey: PEDIDO_KEYS.detail(id),
-    queryFn: () => pedidoService.getPedidoById(id),
-    enabled: !!id,
-  });
-}
+  })

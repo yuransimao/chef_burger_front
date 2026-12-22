@@ -1,52 +1,19 @@
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-import { createSlice } from "@reduxjs/toolkit";
-
-interface ModalState {
-  isOpenDialog: boolean;
-  isOpenAlert: boolean;
-  isOpenSheet: boolean;
-  isOpenOrderDialog: boolean
-}
-
-const initialState: ModalState = {
-  isOpenDialog: false,
-  isOpenAlert: false,
-  isOpenSheet: false,
-  isOpenOrderDialog: false
-};
+export type Modal = 'login' | 'reserva' | 'carrinho' | 'pedido'
 
 const modalSlice = createSlice({
-  name: "modal",
-  initialState,
+  name: 'modal',
+  initialState: { aberto: null as Modal | null },
   reducers: {
-    openModalDialog: (state) => {
-      state.isOpenDialog = true;
+    abrirModal: (state, action: PayloadAction<Modal>) => {
+      state.aberto = action.payload
     },
-    closeModalDialog: (state) => {
-      state.isOpenDialog = false;
+    fecharModal: (state) => {
+      state.aberto = null
     },
-     openModalAlert: (state) => {
-      state.isOpenAlert = true;
-    },
-    closeModalAlert: (state) => {
-      state.isOpenAlert = false;
-    },
-    openModalSheet: (state) => {
-      state.isOpenSheet = true;
-    },
-    closeModalSheet: (state) => {
-      state.isOpenSheet = false;
-    },
-    openModalOrderDialog: (state) => {
-      state.isOpenOrderDialog = true;
-    },
-    closeModalOrderDialog: (state) => {
-      state.isOpenOrderDialog = false;
-    },
-   
   },
-});
+})
 
-export const { openModalDialog, closeModalDialog,openModalAlert,
-  closeModalAlert,openModalSheet,closeModalSheet,openModalOrderDialog, closeModalOrderDialog } = modalSlice.actions;
-export default modalSlice.reducer;
+export const { abrirModal, fecharModal } = modalSlice.actions
+export default modalSlice.reducer

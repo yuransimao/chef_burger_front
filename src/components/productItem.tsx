@@ -1,89 +1,48 @@
-"use client";
-import React, { useCallback, useMemo } from 'react';
-import Image from "next/image";
-import { Produto } from "@/interface/produto.interface";
-import { useAppDispatch } from "@/hooks/redux";
-import { SquarePlus } from 'lucide-react';
-import { FormatCurrency } from "@/helps/formatCurrency";
-import { adicionarAoCarrinho } from "@/store/carrinho";
-import { AlertUserDesative } from './alertUserDesative';
-import { useAuth } from '@/hooks/useAuth';
+'use client'
 
-import { closeModalAlert,openModalAlert } from "@/store/modalSlice"
+import { SquarePlus } from 'lucide-react'
+import { FormatCurrency } from '@/helps/formatCurrency'
+import { useAbrirModal, useAppDispatch, useAuth } from '@/hooks'
+import type { Produto } from '@/interface/produto.interface'
+import { cn } from '@/lib/utils'
+import { adicionarAoCarrinho } from '@/store/carrinho'
+import { Imagem } from './imagem'
 
-const ProductItem = React.memo(function ProductItem({
-  nome,
-  descricao,
-  disponivel,
-  id,
-  imageUrl,
-  preco
-}: Produto) {
-  const dispatch = useAppDispatch();
-  const {user_id} = useAuth()
-  
-  const produto = useMemo(() => ({
-    id,
-    nome,
-    descricao,
-    disponivel,
-    imageUrl,
-    preco
-  }), [id, nome, descricao, disponivel, imageUrl, preco]);
+export function ProductItem({ produto }: { produto: Produto }) {
+  const { id, nome, descricao, disponivel, imageUrl, preco } = produto
+  const dispatch = useAppDispatch()
+  const { cliente } = useAuth()
+  const abrirModal = useAbrirModal()
 
- 
-  const adicionarProduto = useCallback(() => {
-    if(user_id){
-
-      dispatch(adicionarAoCarrinho({ produto, quantidade: 1 }));
-      dispatch(closeModalAlert())
-    }
-    else{
-      dispatch(openModalAlert())
-    }
-  }, [dispatch, produto, user_id]);
+  function adicionar() {
+    if (cliente) dispatch(adicionarAoCarrinho({ id, nome, preco }))
+    else abrirModal('login')
+  }
 
   return (
-    <div className="border p-4 rounded-lg shadow-sm">
-      <div className='relative'>
-        <div className="h-36 rounded-lg overflow-hidden">
-          <Image
-            height={0}
-            width={0}
-            src={imageUrl}
-            alt={nome}
-            className="h-full w-full object-cover"
-            sizes="100%"
-            quality={100}
-            loading="lazy"
-          />
-        </div>
-        {/*<span
-          className={`inline-block px-1 py-1 rounded text-xs absolute top-1 left-1 ${
-            disponivel ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-          }`}
-        >
-          {disponivel ? 'Disponível' : 'Indisponível'}
-        </span>*/}
+    <article className="flex flex-col rounded-lg border p-3 shadow-sm md:p-4">
+      <div className={cn('relative h-36 overflow-hidden rounded-lg', !disponivel && 'opacity-50')}>
+        <Imagem src={imageUrl} alt={nome} sizes="(min-width: 768px) 25vw, 50vw" />
       </div>
-      <div className='space-y-2 pt-4'>
-        <h3 className="font-semibold text-sm">{nome}</h3>
-        <p className="text-gray-300 text-xs truncate">{descricao}</p>
-
-        <div className='flex justify-between items-center mt-4'>
-          <span className='text-sm font-bold'>{FormatCurrency(preco)}</span>
-          <button
-            onClick={adicionarProduto}
-            className="bg-red-500 p-2 rounded cursor-pointer transition-colors duration-300 hover:bg-red-700"
-          >
-            <SquarePlus size={18} />
-          </button>
+      <div className="flex flex-1 flex-col gap-2 pt-4">
+        <h3 className="text-sm font-semibold">{nome}</h3>
+        <p className="line-clamp-2 text-xs text-muted-foreground">{descricao}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <span className="text-sm font-bold">{FormatCurrency(preco)}</span>
+          {disponivel ? (
+            <button
+              type="button"
+              onClick={adicionar}
+              aria-label={`Adicionar ${nome} ao carrinho`}
+              className="rounded bg-red-600 p-2 text-white transition-colors hover:bg-red-700"
+            >
+              <SquarePlus size={18} />
+            </button>
+          ) : (
+            <span className="text-xs text-red-400">Indisponível</span>
+          )}
         </div>
       </div>
-
-      <AlertUserDesative />
-    </div>
-  );
-});
-
-export { ProductItem };
+    </article>
+  )
+}
