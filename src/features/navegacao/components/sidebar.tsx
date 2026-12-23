@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Ellipsis, LayoutDashboard, NotebookPen, ShoppingCart } from 'lucide-react'
+import { ChefHat, Ellipsis, NotebookPen, ShoppingCart } from 'lucide-react'
 import { useAbrirModal, useAuth } from '@/features/auth'
 import { useCarrinho } from '@/features/carrinho'
 import { LogoImage } from '@/shared/components'
@@ -9,11 +9,9 @@ import { cn } from '@/shared/lib/utils'
 import { abrirModal as abrirSemLogin } from '@/shared/store/modalSlice'
 import { useAppDispatch } from '@/store/hooks'
 import {
-  AJUDA, FAVORITOS, type Ligacao, MENU, PEDIDOS, PERFIL, PRIVACIDADE, RESERVAS,
+  AJUDA, FAVORITOS, GESTAO, type Ligacao, MENU, PEDIDOS, PERFIL, PRIVACIDADE, RESERVAS,
 } from '../ligacoes'
 import { estiloLinha, ItemMenu, ItemSessao, useActivo } from './itemMenu'
-
-const PAINEL: Ligacao = { href: '/painel', titulo: 'Painel', icone: LayoutDashboard }
 
 function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -32,26 +30,34 @@ function MenuLateral() {
   const abrirModal = useAbrirModal()
 
   return (
-    <aside className="item_scroll fixed bottom-0 left-0 z-30 hidden h-svh w-56 flex-col gap-6 overflow-y-auto rounded-r-lg bg-card px-2 py-6 lg:flex">
+    <aside className="fixed bottom-0 left-0 z-30 hidden h-svh w-56 flex-col gap-4 rounded-r-lg bg-card px-2 py-6 lg:flex">
       <Link href="/" className="w-fit shrink-0 px-4">
         <LogoImage className="w-14" />
       </Link>
-      <nav aria-label="Principal" className="flex flex-1 flex-col gap-6">
-        <Grupo titulo="Restaurante">
-          <ItemMenu ligacao={MENU} />
-          <ItemMenu ligacao={FAVORITOS} />
-          <button type="button" className={estiloLinha()} onClick={() => abrirModal('reserva')}>
-            <NotebookPen size={18} aria-hidden />
-            Fazer reserva
-          </button>
-          {daEquipa && <ItemMenu ligacao={PAINEL} />}
-        </Grupo>
-        <Grupo titulo="A minha conta">
-          <ItemMenu ligacao={PEDIDOS} />
-          <ItemMenu ligacao={RESERVAS} />
-          <ItemMenu ligacao={PERFIL} />
-        </Grupo>
-        <div className="mt-auto space-y-1 border-t pt-4">
+      <nav aria-label="Principal" className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className="item_scroll flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+          {daEquipa && (
+            <Grupo titulo="Gestão">
+              {GESTAO.map((ligacao) => (
+                <ItemMenu key={ligacao.href} ligacao={ligacao} />
+              ))}
+            </Grupo>
+          )}
+          <Grupo titulo="Restaurante">
+            <ItemMenu ligacao={MENU} />
+            <ItemMenu ligacao={FAVORITOS} />
+            <button type="button" className={estiloLinha()} onClick={() => abrirModal('reserva')}>
+              <NotebookPen size={18} aria-hidden />
+              Fazer reserva
+            </button>
+          </Grupo>
+          <Grupo titulo="A minha conta">
+            <ItemMenu ligacao={PEDIDOS} />
+            <ItemMenu ligacao={RESERVAS} />
+            <ItemMenu ligacao={PERFIL} />
+          </Grupo>
+        </div>
+        <div className="space-y-1 border-t pt-4">
           <ItemMenu ligacao={AJUDA} />
           <ItemMenu ligacao={PRIVACIDADE} />
           <ItemSessao />
@@ -92,7 +98,7 @@ function BarraInferior() {
       className="fixed bottom-0 left-0 z-30 flex w-full border-t bg-card px-1 lg:hidden"
     >
       {ligacao(MENU)}
-      {ligacao(PEDIDOS)}
+      {ligacao({ ...PEDIDOS, titulo: 'Pedidos' })}
       <button type="button" className={estiloBarra()} onClick={() => abrirModal('reserva')}>
         <NotebookPen size={18} aria-hidden />
         Reservar
@@ -107,7 +113,16 @@ function BarraInferior() {
           </span>
         )}
       </button>
-      {daEquipa && ligacao(PAINEL)}
+      {daEquipa && (
+        <button
+          type="button"
+          className={estiloBarra(activo('/painel') || activo('/painel/'))}
+          onClick={() => dispatch(abrirSemLogin('gestao'))}
+        >
+          <ChefHat size={18} aria-hidden />
+          Gestão
+        </button>
+      )}
       <button type="button" className={estiloBarra()} onClick={() => dispatch(abrirSemLogin('mais'))}>
         <Ellipsis size={18} aria-hidden />
         Mais

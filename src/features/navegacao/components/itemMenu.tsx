@@ -16,9 +16,13 @@ export const estiloLinha = (activo = false) =>
       : 'text-muted-foreground hover:bg-red-500/5 hover:text-primary',
   )
 
+/** O endereço destas é também o início do endereço de outras páginas. */
+const SO_EXACTAS = ['/', '/painel']
+
 export function useActivo() {
   const pathname = usePathname()
-  return (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
+  return (href: string) =>
+    SO_EXACTAS.includes(href) ? pathname === href : pathname.startsWith(href)
 }
 
 interface ItemMenuProps {
@@ -32,6 +36,7 @@ export function ItemMenu({ ligacao, onEscolher }: ItemMenuProps) {
   const Icone = ligacao.icone
 
   if (ligacao.comConta && !cliente) return null
+  if (ligacao.soGestor && cliente?.papel !== 'GESTOR') return null
 
   return (
     <Link

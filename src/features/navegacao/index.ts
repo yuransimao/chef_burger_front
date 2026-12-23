@@ -1,4 +1,3 @@
 export { Header } from './components/header'
-export { MenuMais } from './components/menuMais'
-export { NavPainel } from './components/navPainel'
+export { MenuGestao, MenuMais } from './components/menuMais'
 export { Sidebar } from './components/sidebar'

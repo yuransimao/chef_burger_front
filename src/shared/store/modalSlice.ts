@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-export type Modal = 'login' | 'reserva' | 'carrinho' | 'pedido' | 'mais'
+export type Modal = 'login' | 'reserva' | 'carrinho' | 'pedido' | 'mais' | 'gestao'
 
 const modalSlice = createSlice({
   name: 'modal',
