@@ -17,3 +17,4 @@ export * from "./textarea"
 export * from "./sheet"
 export * from "./carousel"
 export * from './tabs'
+export * from './input-otp'

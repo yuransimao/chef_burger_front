@@ -1,13 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { Control, FieldPath, FieldValues } from 'react-hook-form'
-import { KeyRound } from 'lucide-react'
+import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { toast } from 'sonner'
-import { Button, Campo } from '@/shared/components'
+import {
+  Button, FormControl, FormField, FormItem, FormLabel, FormMessage, InputOTP, InputOTPGroup,
+  InputOTPSeparator, InputOTPSlot,
+} from '@/shared/components'
 import { mensagemErro } from '@/shared/lib/axios'
 
 const ESPERA_SEGUNDOS = 60
+const GRUPOS = [[0, 1, 2], [3, 4, 5]]
 
 interface CampoCodigoProps<T extends FieldValues, S> {
   control: Control<T, unknown, S>
@@ -39,17 +43,43 @@ export function CampoCodigo<T extends FieldValues, S>({
   }
 
   return (
-    <div className="space-y-1">
-      <Campo
+    <div className="space-y-2">
+      <FormField
         control={control}
         name={name}
-        label="Código"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        placeholder="6 números"
-        icon={<KeyRound />}
-        autoFocus
+        render={({ field, fieldState }) => (
+          <FormItem>
+            <FormLabel>Código</FormLabel>
+            <FormControl>
+              <InputOTP
+                {...field}
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                // Aceita um código colado com espaços ou traços.
+                pasteTransformer={(texto) => texto.replace(/\D/g, '')}
+                containerClassName="justify-center"
+                autoFocus
+              >
+                {GRUPOS.map((posicoes, grupo) => (
+                  <Fragment key={grupo}>
+                    {grupo > 0 && <InputOTPSeparator />}
+                    <InputOTPGroup>
+                      {posicoes.map((posicao) => (
+                        <InputOTPSlot
+                          key={posicao}
+                          index={posicao}
+                          aria-invalid={fieldState.invalid}
+                          className="h-11 w-9 text-lg sm:w-11"
+                        />
+                      ))}
+                    </InputOTPGroup>
+                  </Fragment>
+                ))}
+              </InputOTP>
+            </FormControl>
+            <FormMessage className="text-xs" />
+          </FormItem>
+        )}
       />
       <Button
         type="button"
