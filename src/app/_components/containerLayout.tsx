@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { AlertUserDesative, useSessao } from '@/features/auth'
 import { useSincronizarFavoritos } from '@/features/cardapio'
 import { CarrinhoGaveta, CarrinhoLateral } from '@/features/carrinho'
-import { Header, MenuMais, Sidebar } from '@/features/navegacao'
+import { Header, MenuGestao, MenuMais, Sidebar } from '@/features/navegacao'
 import { DialogPedido } from '@/features/pedidos'
 import { DialogReserva } from '@/features/reservas'
 import { cn } from '@/shared/lib/utils'
@@ -40,6 +40,7 @@ export function ContainerLayout({ children }: { children: React.ReactNode }) {
       <AlertUserDesative />
       <CarrinhoGaveta />
       <MenuMais />
+      <MenuGestao />
       <DialogPedido />
       <DialogReserva />
     </>

@@ -1,10 +1,13 @@
-import { RequerLogin } from '@/features/auth'
+import type { Metadata } from 'next'
 import { GestaoProdutos } from '@/features/cardapio'
+import { PaginaGestao } from '../_components/paginaGestao'
+
+export const metadata: Metadata = { title: 'Produtos' }
 
 export default function PaginaProdutos() {
   return (
-    <RequerLogin papeis={['GESTOR']}>
+    <PaginaGestao titulo="Produtos" soGestor>
       <GestaoProdutos />
-    </RequerLogin>
+    </PaginaGestao>
   )
 }

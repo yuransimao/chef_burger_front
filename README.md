@@ -79,7 +79,7 @@ Os favoritos ficam na conta, com uma cópia no navegador. As mudanças feitas se
 ## Papéis
 
 - **Cliente:** faz pedidos e reservas, e cancela-os.
-- **Funcionário:** painel com pedidos em tempo real e reservas.
-- **Gestor:** também cardápio, mesas, equipa e relatórios.
+- **Funcionário:** grupo "Gestão" na barra lateral, com pedidos em tempo real e reservas.
+- **Gestor:** também produtos, categorias, mesas, equipa e relatórios.
 
 O primeiro gestor é criado no backend com `npm run conta -- <email> GESTOR`.
