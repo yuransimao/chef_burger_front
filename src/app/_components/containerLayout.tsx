@@ -10,7 +10,7 @@ import { DialogReserva } from '@/features/reservas'
 import { cn } from '@/shared/lib/utils'
 import { useTempoReal } from '../_hooks/useTempoReal'
 
-const SEM_MENU = ['/login', '/signup', '/recuperar-senha', '/nova-senha']
+const SEM_MENU = ['/login', '/signup', '/recuperar-senha']
 
 export function ContainerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

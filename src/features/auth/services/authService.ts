@@ -6,10 +6,12 @@ export interface RegistoDto {
   telefone: string
   endereco: string
   senha: string
+  codigo: string
 }
 
 export interface NovaSenhaDto {
-  token: string
+  email: string
+  codigo: string
   novaSenha: string
 }
 
@@ -21,11 +23,13 @@ async function iniciar(pedido: Promise<{ data: Sessao }>) {
 }
 
 export const authService = {
+  pedirCodigoDeRegisto: (email: string) => api.post('/auth/registo/codigo', { email }),
+
   registar: (dto: RegistoDto) => iniciar(api.post<Sessao>('/auth/registo', dto)),
 
   entrar: (dto: LoginDto) => iniciar(api.post<Sessao>('/auth/login', dto)),
 
-  recuperar: (email: string) => api.post('/auth/recuperar', { email }),
+  pedirCodigoDeRecuperacao: (email: string) => api.post('/auth/recuperar', { email }),
 
   /** O backend termina todas as sessões da conta, incluindo a deste navegador. */
   async definirNovaSenha(dto: NovaSenhaDto) {

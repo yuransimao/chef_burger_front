@@ -44,7 +44,7 @@ const PERGUNTAS = [
   {
     pergunta: 'Esqueci-me da palavra-passe. E agora?',
     resposta:
-      'Na página de login, escolha "Esqueceu-se da palavra-passe?". Enviamos-lhe um email com um link para definir uma nova.',
+      'Na página de login, escolha "Esqueceu-se da palavra-passe?". Enviamos-lhe um email com um código de 6 números para definir uma nova.',
   },
   {
     pergunta: 'Como mudo os meus dados ou a palavra-passe?',

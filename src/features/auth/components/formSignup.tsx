@@ -1,15 +1,18 @@
 'use client'
 
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
 import { Lock, Mail, MapPinned, Phone, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { BotaoPrincipal, Campo, Form } from '@/shared/components'
+import { BotaoPrincipal, Button, Campo, Form } from '@/shared/components'
 import { mensagemErro } from '@/shared/lib/axios'
 import { campos } from '@/shared/utils/validacao'
-import { authService } from '../services/authService'
+import { authService, type RegistoDto } from '../services/authService'
+import { AvisoCodigo } from './avisoCodigo'
+import { CampoCodigo } from './campoCodigo'
 
 const schema = z.object({
   nome: campos.nome,
@@ -19,17 +22,24 @@ const schema = z.object({
   senha: campos.novaSenha,
 })
 
-export function FormSignup({ destino }: { destino: string }) {
+const schemaCodigo = z.object({ codigo: campos.codigo })
+
+type DadosConta = Omit<RegistoDto, 'codigo'>
+
+interface ConfirmarEmailProps {
+  dados: DadosConta
+  destino: string
+  voltar: () => void
+}
+
+function ConfirmarEmail({ dados, destino, voltar }: ConfirmarEmailProps) {
   const router = useRouter()
-  const form = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: { nome: '', email: '', telefone: '', endereco: '', senha: '' },
-  })
+  const form = useForm({ resolver: zodResolver(schemaCodigo), defaultValues: { codigo: '' } })
   const { errors, isSubmitting } = form.formState
 
-  const registar = form.handleSubmit(async (dados) => {
+  const registar = form.handleSubmit(async ({ codigo }) => {
     try {
-      await authService.registar(dados)
+      await authService.registar({ ...dados, codigo })
       toast.success('Conta criada com sucesso')
       router.replace(destino)
     } catch (erro) {
@@ -40,6 +50,55 @@ export function FormSignup({ destino }: { destino: string }) {
   return (
     <Form {...form}>
       <form onSubmit={registar} className="space-y-4" noValidate>
+        <AvisoCodigo email={dados.email} />
+        <CampoCodigo
+          control={form.control}
+          name="codigo"
+          pedirCodigo={() => authService.pedirCodigoDeRegisto(dados.email)}
+        />
+        {errors.root && (
+          <p role="alert" className="text-sm text-destaque">
+            {errors.root.message}
+          </p>
+        )}
+        <BotaoPrincipal type="submit" className="w-full" aCarregar={isSubmitting}>
+          Confirmar e criar conta
+        </BotaoPrincipal>
+        <Button type="button" variant="ghost" className="w-full" onClick={voltar}>
+          Alterar os dados
+        </Button>
+      </form>
+    </Form>
+  )
+}
+
+export function FormSignup({ destino }: { destino: string }) {
+  const [dados, setDados] = useState<DadosConta>()
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { nome: '', email: '', telefone: '', endereco: '', senha: '' },
+  })
+  const { errors, isSubmitting } = form.formState
+
+  const pedirCodigo = form.handleSubmit(async (valores) => {
+    try {
+      await authService.pedirCodigoDeRegisto(valores.email)
+      setDados(valores)
+    } catch (erro) {
+      form.setError('root', {
+        message: mensagemErro(erro, 'Não foi possível enviar o código. Tente mais tarde.'),
+      })
+    }
+  })
+
+  // Este formulário mantém os valores, para a pessoa poder voltar e corrigi-los.
+  if (dados) {
+    return <ConfirmarEmail dados={dados} destino={destino} voltar={() => setDados(undefined)} />
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={pedirCodigo} className="space-y-4" noValidate>
         <Campo
           control={form.control}
           name="nome"
@@ -89,7 +148,7 @@ export function FormSignup({ destino }: { destino: string }) {
           </p>
         )}
         <BotaoPrincipal type="submit" className="w-full" aCarregar={isSubmitting}>
-          Criar conta
+          Continuar
         </BotaoPrincipal>
       </form>
     </Form>
