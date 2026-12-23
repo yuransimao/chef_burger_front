@@ -18,6 +18,7 @@ export const campos = {
     .string()
     .min(8, 'A palavra-passe deve ter pelo menos 8 caracteres')
     .max(72, 'A palavra-passe pode ter no máximo 72 caracteres'),
+  codigo: z.string().trim().regex(/^\d{6}$/, 'O código tem 6 números'),
   senha: z.string().min(1, 'Indique a palavra-passe'),
   observacoes: z.string().trim().max(200, 'Máximo de 200 caracteres'),
   imagem: z.url({ protocol: /^https$/, error: 'Indique um endereço que comece por https://' }),

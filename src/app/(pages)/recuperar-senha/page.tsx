@@ -3,7 +3,7 @@ import { CartaoAuth, destinoSeguro, FormRecuperar } from '@/features/auth'
 
 export const metadata: Metadata = {
   title: 'Recuperar palavra-passe',
-  description: 'Peça um link para definir uma nova palavra-passe.',
+  description: 'Peça um código para definir uma nova palavra-passe.',
 }
 
 export default async function RecuperarSenha({ searchParams }: PageProps<'/recuperar-senha'>) {
